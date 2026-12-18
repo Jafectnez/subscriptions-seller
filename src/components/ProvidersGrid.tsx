@@ -6,6 +6,7 @@ import { logChanges } from '@/lib/logChange'
 import type { Provider, UserRole } from '@/types/database'
 import ProviderFormModal from '@/components/ProviderFormModal'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { useT } from '@/i18n/client'
 
 interface Props {
   rows: Provider[]
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export default function ProvidersView({ rows: initialRows, userRole }: Props) {
+  const t = useT()
   const [localRows, setLocalRows]       = useState<Provider[]>(initialRows)
   const [search, setSearch]             = useState('')
   const [formTarget, setFormTarget]     = useState<Provider | 'new' | null>(null)
@@ -58,7 +60,7 @@ export default function ProvidersView({ rows: initialRows, userRole }: Props) {
       <div className="flex flex-wrap items-center gap-3 bg-gray-900 border border-gray-800 rounded-xl px-4 py-3">
         <input
           type="text"
-          placeholder="Buscar por nombre, teléfono o correo…"
+          placeholder={t('Buscar por nombre, teléfono o correo…')}
           value={search}
           onChange={e => setSearch(e.target.value)}
           className="bg-gray-800 text-white border border-gray-700 rounded-md px-3 py-1 text-sm outline-none focus:ring-2 focus:ring-blue-500 w-72 placeholder-gray-500"
@@ -69,12 +71,12 @@ export default function ProvidersView({ rows: initialRows, userRole }: Props) {
             onClick={() => setFormTarget('new')}
             className="bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-colors"
           >
-            + Nuevo proveedor
+            {t('+ Nuevo proveedor')}
           </button>
         )}
 
         <span className="ml-auto text-gray-500 text-sm">
-          {filtered.length} proveedor{filtered.length !== 1 ? 'es' : ''}
+          {filtered.length} {' '}{t(filtered.length === 1 ? 'proveedor' : 'proveedores')}
         </span>
       </div>
 
@@ -83,17 +85,17 @@ export default function ProvidersView({ rows: initialRows, userRole }: Props) {
         <table className="w-full text-sm text-left">
           <thead className="text-gray-400 text-xs uppercase bg-gray-900 sticky top-0 border-b border-gray-800">
             <tr>
-              <th className="px-4 py-3">Nombre</th>
-              <th className="px-4 py-3">Teléfono</th>
-              <th className="px-4 py-3">Correo</th>
-              {canEdit && <th className="px-4 py-3 w-28">Acciones</th>}
+              <th className="px-4 py-3">{t('Nombre')}</th>
+              <th className="px-4 py-3">{t('Teléfono')}</th>
+              <th className="px-4 py-3">{t('Correo')}</th>
+              {canEdit && <th className="px-4 py-3 w-28">{t('Acciones')}</th>}
             </tr>
           </thead>
           <tbody>
             {filtered.length === 0 ? (
               <tr>
                 <td colSpan={canEdit ? 4 : 3} className="px-4 py-10 text-center text-gray-500">
-                  Sin resultados
+                  {t('Sin resultados')}
                 </td>
               </tr>
             ) : filtered.map(r => (
@@ -108,13 +110,13 @@ export default function ProvidersView({ rows: initialRows, userRole }: Props) {
                         onClick={() => setFormTarget(r)}
                         className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
                       >
-                        Editar
+                        {t('Editar')}
                       </button>
                       <button
                         onClick={() => setDeleteTarget(r)}
                         className="bg-red-900/40 hover:bg-red-900/70 text-red-400 text-xs font-medium px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
                       >
-                        Eliminar
+                        {t('Eliminar')}
                       </button>
                     </div>
                   </td>
@@ -135,9 +137,9 @@ export default function ProvidersView({ rows: initialRows, userRole }: Props) {
 
       {deleteTarget && (
         <ConfirmDialog
-          title="Eliminar proveedor"
-          description={`¿Eliminar al proveedor "${deleteTarget.name}"? Las cuentas vinculadas quedarán sin proveedor asignado.`}
-          confirmLabel="Eliminar"
+          title={t('Eliminar proveedor')}
+          description={t('¿Eliminar al proveedor "{name}"? Las cuentas vinculadas quedarán sin proveedor asignado.', { name: deleteTarget.name })}
+          confirmLabel={t('Eliminar')}
           danger
           onConfirm={handleDelete}
           onClose={() => setDeleteTarget(null)}

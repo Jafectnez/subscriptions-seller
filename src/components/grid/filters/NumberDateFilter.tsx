@@ -4,6 +4,8 @@ import { useCallback, useRef, useState } from 'react'
 import { useGridFilter } from 'ag-grid-react'
 import type { CustomFilterProps } from 'ag-grid-react'
 import type { IDoesFilterPassParams } from 'ag-grid-community'
+import type { MessageKey } from '@/i18n/translate'
+import { useT } from '@/i18n/client'
 
 type Operator = 'eq' | 'gte' | 'lte'
 type InputType = 'number' | 'date'
@@ -13,13 +15,14 @@ interface FilterState {
   value: string
 }
 
-const OPERATORS: { value: Operator; label: string }[] = [
+const OPERATORS: { value: Operator; label: MessageKey }[] = [
   { value: 'eq',  label: '= Igual a'          },
   { value: 'gte', label: '≥ Mayor o igual que' },
   { value: 'lte', label: '≤ Menor o igual que' },
 ]
 
 export default function NumberDateFilter({ getValue, onModelChange, colDef }: CustomFilterProps) {
+  const t = useT()
   const inputType: InputType = (colDef.filterParams as { type?: InputType })?.type ?? 'number'
 
   const stateRef = useRef<FilterState>({ operator: 'gte', value: '' })
@@ -72,7 +75,7 @@ export default function NumberDateFilter({ getValue, onModelChange, colDef }: Cu
         className="w-full bg-gray-800 text-gray-50 border border-gray-700 rounded-md px-2.5 py-1.5 text-sm outline-none cursor-pointer"
       >
         {OPERATORS.map(o => (
-          <option key={o.value} value={o.value}>{o.label}</option>
+          <option key={o.value} value={o.value}>{t(o.label)}</option>
         ))}
       </select>
 
@@ -94,7 +97,7 @@ export default function NumberDateFilter({ getValue, onModelChange, colDef }: Cu
           }}
           className="w-full bg-transparent text-gray-400 border border-gray-700 rounded-md px-2.5 py-1 text-xs cursor-pointer"
         >
-          Limpiar
+          {t('Limpiar')}
         </button>
       )}
     </div>

@@ -8,8 +8,10 @@ import OnlineUsers from '@/components/OnlineUsers'
 import UserManagementTable from '@/components/UserManagementTable'
 import type { ManagedUser } from '@/components/UserManagementTable'
 import CreateUserButton from '@/components/CreateUserButton'
+import { getT } from '@/i18n/server'
 
 export default async function UsuariosPage() {
+  const t = await getT()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
@@ -43,11 +45,11 @@ export default async function UsuariosPage() {
 
   return (
     <div className="p-8 max-w-5xl mx-auto">
-      <h1 className="text-2xl font-bold text-white mb-8">Usuarios</h1>
+      <h1 className="text-2xl font-bold text-white mb-8">{t('Usuarios')}</h1>
 
       <section className="mb-10">
         <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
-          Conectados ahora
+          {t('Conectados ahora')}
         </h2>
         <OnlineUsers />
       </section>
@@ -55,14 +57,14 @@ export default async function UsuariosPage() {
       <section>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">
-            Usuarios del sistema
+            {t('Usuarios del sistema')}
           </h2>
           <div className="flex items-center gap-3">
             <Link
               href="/admin/usuarios/actividad"
               className="text-sm text-gray-400 hover:text-white transition-colors"
             >
-              Ver actividad →
+              {t('Ver actividad →')}
             </Link>
             <CreateUserButton />
           </div>

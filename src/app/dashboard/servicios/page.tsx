@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import CreateServiceButton from '@/components/CreateServiceButton'
+import { getT } from '@/i18n/server'
 
 function availabilityStyle(count: number) {
   if (count > 5) return {
@@ -23,6 +24,7 @@ function availabilityStyle(count: number) {
 }
 
 export default async function ServiciosPage() {
+  const t = await getT()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
@@ -48,7 +50,7 @@ export default async function ServiciosPage() {
   return (
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-white">Servicios</h1>
+        <h1 className="text-2xl font-bold text-white">{t('Servicios')}</h1>
         {profile?.role === 'admin' && <CreateServiceButton />}
       </div>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -63,7 +65,7 @@ export default async function ServiciosPage() {
             >
               <span className="text-white font-medium">{service.name}</span>
               <span className={`text-xs font-medium px-2.5 py-0.5 rounded-full self-start ${style.badge}`}>
-                {count === 0 ? 'Sin disponibles' : `${count} disponible${count !== 1 ? 's' : ''}`}
+                {count === 0 ? t('Sin disponibles') : t(count === 1 ? '{count} disponible' : '{count} disponibles', { count })}
               </span>
             </a>
           )

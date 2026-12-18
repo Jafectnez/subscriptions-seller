@@ -6,6 +6,7 @@ import ModalBackdrop from '@/components/ModalBackdrop'
 import { createClient } from '@/lib/supabase/client'
 import { logChanges } from '@/lib/logChange'
 import type { Provider } from '@/types/database'
+import { useT } from '@/i18n/client'
 
 interface Props {
   accountId: string
@@ -47,6 +48,7 @@ interface ActiveSub {
 const HOLD_MS = 2000
 
 export default function AccountEditModal({ accountId, email, serviceName, onClose }: Props) {
+  const t = useT()
   const [loading, setLoading]       = useState(true)
   const [saving, setSaving]         = useState(false)
   const [error, setError]           = useState<string | null>(null)
@@ -191,9 +193,9 @@ export default function AccountEditModal({ accountId, email, serviceName, onClos
       <ModalBackdrop>
         <div className="bg-gray-900 border border-gray-700 rounded-2xl p-6 w-full max-w-sm mx-4 flex flex-col gap-5 shadow-xl">
           <div>
-            <h2 className="text-white font-semibold text-lg">¿Eliminar cuenta?</h2>
+            <h2 className="text-white font-semibold text-lg">{t('¿Eliminar cuenta?')}</h2>
             <p className="text-gray-400 text-sm mt-1">
-              Esta cuenta tiene <span className="text-yellow-400 font-medium">{activeSubs.length} suscripción{activeSubs.length !== 1 ? 'es' : ''} activa{activeSubs.length !== 1 ? 's' : ''}</span> que aún no han vencido:
+              {t('Esta cuenta tiene')}{' '}<span className="text-yellow-400 font-medium">{t(activeSubs.length === 1 ? '{count} suscripción activa' : '{count} suscripciones activas', { count: activeSubs.length })}</span>{' '}{t('que aún no han vencido:')}
             </p>
           </div>
           <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto">
@@ -201,21 +203,21 @@ export default function AccountEditModal({ accountId, email, serviceName, onClos
               <div key={s.id} className="bg-gray-800 rounded-lg px-3 py-2 text-sm">
                 <span className="text-white">{s.phone ?? '—'}</span>
                 {s.client_name && <span className="text-gray-400"> · {s.client_name}</span>}
-                {s.renewal_date && <span className="text-gray-500 text-xs ml-2">vence {s.renewal_date}</span>}
+                {s.renewal_date && <span className="text-gray-500 text-xs ml-2">{t('vence {date}', { date: s.renewal_date })}</span>}
               </div>
             ))}
           </div>
-          <p className="text-gray-500 text-xs">Se eliminarán la cuenta y todas sus suscripciones. Esta acción no se puede deshacer.</p>
+          <p className="text-gray-500 text-xs">{t('Se eliminarán la cuenta y todas sus suscripciones. Esta acción no se puede deshacer.')}</p>
           <div className="flex gap-3 justify-end">
             <button onClick={() => setActiveSubs(null)} className="text-gray-400 hover:text-white text-sm px-4 py-2 rounded-lg transition-colors">
-              Cancelar
+              {t('Cancelar')}
             </button>
             <button
               onClick={doDelete}
               disabled={deleting}
               className="bg-red-700 hover:bg-red-600 disabled:opacity-50 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
             >
-              {deleting ? 'Eliminando…' : 'Eliminar de todas formas'}
+              {deleting ? t('Eliminando…') : t('Eliminar de todas formas')}
             </button>
           </div>
         </div>
@@ -228,44 +230,44 @@ export default function AccountEditModal({ accountId, email, serviceName, onClos
       <div className="bg-gray-900 rounded-xl border border-gray-700 w-full max-w-lg mx-4 max-h-[90vh] flex flex-col">
 
         <div className="flex items-center justify-between p-5 border-b border-gray-800 shrink-0">
-          <h2 className="text-white font-semibold">Editar cuenta — {email}</h2>
+          <h2 className="text-white font-semibold">{t('Editar cuenta —')}{' '} {email}</h2>
           <button type="button" onClick={onClose} className="text-gray-400 hover:text-white transition-colors text-lg leading-none">✕</button>
         </div>
 
         {loading ? (
-          <div className="p-8 text-center text-gray-500 text-sm">Cargando…</div>
+          <div className="p-8 text-center text-gray-500 text-sm">{t('Cargando…')}</div>
         ) : (
           <form onSubmit={handleSubmit} className="p-5 flex flex-col gap-4 overflow-y-auto">
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-1">
-                <label className={labelCls}>Correo</label>
+                <label className={labelCls}>{t('Correo')}</label>
                 <input type="text" value={fields.email} onChange={e => set('email', e.target.value)} className={inputCls} />
               </div>
               <div className="flex flex-col gap-1">
-                <label className={labelCls}>Contraseña</label>
+                <label className={labelCls}>{t('Contraseña')}</label>
                 <input type="text" value={fields.password} onChange={e => set('password', e.target.value)} className={inputCls} />
               </div>
               <div className="flex flex-col gap-1">
-                <label className={labelCls}>Clave Correo</label>
-                <input type="text" value={fields.email_key} onChange={e => set('email_key', e.target.value)} className={inputCls} placeholder="Opcional" />
+                <label className={labelCls}>{t('Clave Correo')}</label>
+                <input type="text" value={fields.email_key} onChange={e => set('email_key', e.target.value)} className={inputCls} placeholder={t('Opcional')} />
               </div>
               <div className="flex flex-col gap-1">
-                <label className={labelCls}>Proveedor</label>
+                <label className={labelCls}>{t('Proveedor')}</label>
                 <select value={fields.provider_id} onChange={e => set('provider_id', e.target.value)} className={inputCls}>
-                  <option value="">Sin proveedor</option>
+                  <option value="">{t('Sin proveedor')}</option>
                   {providers.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
               </div>
               <div className="flex flex-col gap-1">
-                <label className={labelCls}>Precio proveedor</label>
-                <input type="number" step="0.01" min="0" value={fields.price_provider} onChange={e => set('price_provider', e.target.value)} className={inputCls} placeholder="Opcional" />
+                <label className={labelCls}>{t('Precio proveedor')}</label>
+                <input type="number" step="0.01" min="0" value={fields.price_provider} onChange={e => set('price_provider', e.target.value)} className={inputCls} placeholder={t('Opcional')} />
               </div>
               <div className="flex flex-col gap-1">
-                <label className={labelCls}>F. Creación</label>
+                <label className={labelCls}>{t('F. Creación')}</label>
                 <input type="date" value={fields.creation_date} onChange={e => set('creation_date', e.target.value)} className={`${inputCls} scheme-dark`} />
               </div>
               <div className="flex flex-col gap-1 col-span-2 max-w-[50%]">
-                <label className={labelCls}>F. Corte</label>
+                <label className={labelCls}>{t('F. Corte')}</label>
                 <input type="date" value={fields.cut_date} onChange={e => set('cut_date', e.target.value)} className={`${inputCls} scheme-dark`} />
               </div>
             </div>
@@ -285,7 +287,7 @@ export default function AccountEditModal({ accountId, email, serviceName, onClos
                   disabled={deleting}
                   className="relative overflow-hidden bg-red-950/50 hover:bg-red-900/60 disabled:opacity-50 text-red-400 text-sm font-medium rounded-lg px-4 py-2 transition-colors cursor-pointer"
                 >
-                  <span className="relative z-10">{deleting ? 'Eliminando…' : 'Eliminar cuenta'}</span>
+                  <span className="relative z-10">{deleting ? t('Eliminando…') : t('Eliminar cuenta')}</span>
                   {deleteProgress > 0 && (
                     <span
                       className="absolute inset-y-0 left-0 bg-red-700/50 transition-none"
@@ -294,14 +296,14 @@ export default function AccountEditModal({ accountId, email, serviceName, onClos
                   )}
                 </button>
                 {deleteProgress === 0 && !deleting && (
-                  <span className="absolute -bottom-4 left-0 text-gray-600 text-xs whitespace-nowrap">Mantén presionado</span>
+                  <span className="absolute -bottom-4 left-0 text-gray-600 text-xs whitespace-nowrap">{t('Mantén presionado')}</span>
                 )}
               </div>
 
               <div className="flex gap-3">
-                <button type="button" onClick={onClose} className="text-sm text-gray-400 hover:text-white transition-colors px-4 py-2">Cancelar</button>
+                <button type="button" onClick={onClose} className="text-sm text-gray-400 hover:text-white transition-colors px-4 py-2">{t('Cancelar')}</button>
                 <button type="submit" disabled={saving} className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm font-medium rounded-lg px-4 py-2 transition-colors">
-                  {saving ? 'Guardando…' : 'Guardar cambios'}
+                  {saving ? t('Guardando…') : t('Guardar cambios')}
                 </button>
               </div>
             </div>

@@ -4,6 +4,8 @@ import { useState } from 'react'
 import ModalBackdrop from '@/components/ModalBackdrop'
 import { useRouter } from 'next/navigation'
 import type { UserRole } from '@/types/database'
+import type { MessageKey } from '@/i18n/translate'
+import { useT } from '@/i18n/client'
 
 interface Props {
   onClose: () => void
@@ -13,6 +15,7 @@ const inputCls = 'bg-gray-800 text-white rounded-lg px-3 py-2 text-sm outline-no
 const labelCls = 'text-sm text-gray-300'
 
 export default function CreateUserModal({ onClose }: Props) {
+  const t = useT()
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError]     = useState<string | null>(null)
@@ -36,7 +39,7 @@ export default function CreateUserModal({ onClose }: Props) {
     const data = await res.json()
 
     if (!data.ok) {
-      setError(data.error ?? 'Error al crear el usuario')
+      setError(data.error ? t(data.error as MessageKey) : t('Error al crear el usuario'))
       setLoading(false)
       return
     }
@@ -50,7 +53,7 @@ export default function CreateUserModal({ onClose }: Props) {
       <div className="bg-gray-900 rounded-xl border border-gray-700 w-full max-w-md mx-4">
 
         <div className="flex items-center justify-between p-5 border-b border-gray-800">
-          <h2 className="text-white font-semibold">Nuevo usuario</h2>
+          <h2 className="text-white font-semibold">{t('Nuevo usuario')}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -63,18 +66,18 @@ export default function CreateUserModal({ onClose }: Props) {
         <form onSubmit={handleSubmit} className="p-5 flex flex-col gap-4">
 
           <div className="flex flex-col gap-1">
-            <label className={labelCls}>Nombre completo</label>
+            <label className={labelCls}>{t('Nombre completo')}</label>
             <input
               type="text"
               value={fullName}
               onChange={e => setFullName(e.target.value)}
               className={inputCls}
-              placeholder="Ej: María López"
+              placeholder={t('Ej: María López')}
             />
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className={labelCls}>Correo *</label>
+            <label className={labelCls}>{t('Correo *')}</label>
             <input
               required
               type="email"
@@ -86,28 +89,28 @@ export default function CreateUserModal({ onClose }: Props) {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className={labelCls}>Contraseña *</label>
+            <label className={labelCls}>{t('Contraseña *')}</label>
             <input
               required
               type="text"
               value={password}
               onChange={e => setPassword(e.target.value)}
               className={inputCls}
-              placeholder="Mínimo 6 caracteres"
+              placeholder={t('Mínimo 6 caracteres')}
               minLength={6}
             />
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className={labelCls}>Rol *</label>
+            <label className={labelCls}>{t('Rol *')}</label>
             <select
               value={role}
               onChange={e => setRole(e.target.value as UserRole)}
               className={inputCls}
             >
-              <option value="vendedor">Vendedor</option>
-              <option value="mantenimiento">Mantenimiento</option>
-              <option value="admin">Admin</option>
+              <option value="vendedor">{t('Vendedor')}</option>
+              <option value="mantenimiento">{t('Mantenimiento')}</option>
+              <option value="admin">{t('Admin')}</option>
             </select>
           </div>
 
@@ -123,14 +126,14 @@ export default function CreateUserModal({ onClose }: Props) {
               onClick={onClose}
               className="flex-1 bg-gray-800 hover:bg-gray-700 text-white rounded-lg py-2.5 text-sm transition-colors"
             >
-              Cancelar
+              {t('Cancelar')}
             </button>
             <button
               type="submit"
               disabled={loading}
               className="flex-1 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium rounded-lg py-2.5 text-sm transition-colors"
             >
-              {loading ? 'Creando...' : 'Crear usuario'}
+              {loading ? t('Creando...') : t('Crear usuario')}
             </button>
           </div>
         </form>

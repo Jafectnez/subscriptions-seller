@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { COUNTRIES, DEFAULT_COUNTRY, joinPhone, splitPhone } from '@/lib/phone'
+import { useT } from '@/i18n/client'
 
 interface Props {
   value: string
@@ -18,6 +19,7 @@ function browserCountry(): string {
 
 /** Country code dropdown + number. Emits "+<code> <digits>". */
 export default function PhoneInput({ value, onChange, onBlur, invalid, placeholder }: Props) {
+  const t = useT()
   const [initial] = useState(() => splitPhone(value))
   const [iso, setIso] = useState(() => initial.iso ?? browserCountry())
   const [number, setNumber] = useState(initial.number)
@@ -47,7 +49,7 @@ export default function PhoneInput({ value, onChange, onBlur, invalid, placehold
   return (
     <div className="flex gap-2">
       <select
-        aria-label="Código de país"
+        aria-label={t('Código de país')}
         value={iso}
         onChange={e => { setIso(e.target.value); onChange(joinPhone(e.target.value, number)) }}
         className={`${cls} w-28 shrink-0`}

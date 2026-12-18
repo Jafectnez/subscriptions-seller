@@ -2,12 +2,14 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
 import SuscripcionesView, { type SubEntry } from '@/components/expiry/SuscripcionesView'
+import { getT } from '@/i18n/server'
 
 interface Props {
   params: Promise<{ service: string }>
 }
 
 export default async function SuscripcionesPage({ params }: Props) {
+  const t = await getT()
   const { service } = await params
   const supabase = await createClient()
 
@@ -44,10 +46,10 @@ export default async function SuscripcionesPage({ params }: Props) {
           href={`/dashboard/${service}`}
           className="text-gray-400 hover:text-white text-sm transition-colors"
         >
-          ← Volver
+          {t('← Volver')}
         </Link>
         <h1 className="text-xl font-bold text-white capitalize">
-          Clientes — {serviceName}
+          {t('Clientes —')}{' '} {serviceName}
         </h1>
       </div>
 

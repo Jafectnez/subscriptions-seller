@@ -9,6 +9,7 @@ import BulkCreateModal from '@/components/BulkCreateModal'
 import CreateAccountModal from '@/components/CreateAccountModal'
 import { formatDate, calcDays, daysCell } from '@/lib/dates'
 import { useHydrated } from '@/lib/useHydrated'
+import { useT } from '@/i18n/client'
 
 interface AccountEntry {
   id: string
@@ -32,6 +33,7 @@ interface Props {
 
 
 export default function CuentasView({ rows: initialRows, service, serviceId }: Props) {
+  const t = useT()
   const serviceName = service ? service.replace(/-/g, ' ') : ''
 
   const hydrated = useHydrated()
@@ -175,7 +177,7 @@ export default function CuentasView({ rows: initialRows, service, serviceId }: P
   }
 
   async function handleRenew() {
-    if (!newCutDate) { setError('Selecciona una fecha'); return }
+    if (!newCutDate) { setError(t('Selecciona una fecha')); return }
     setSaving(true)
     setError(null)
     const supabase = createClient()
@@ -217,25 +219,25 @@ export default function CuentasView({ rows: initialRows, service, serviceId }: P
               onClick={() => setFilterExpiring(false)}
               className={`px-3 py-1 text-sm rounded-md transition-colors ${!filterExpiring ? 'bg-gray-600 text-white' : 'text-gray-400 hover:text-white'}`}
             >
-              Todas
+              {t('Todas')}
             </button>
             <button
               onClick={() => setFilterExpiring(true)}
               className={`px-3 py-1 text-sm rounded-md transition-colors ${filterExpiring ? 'bg-orange-600 text-white' : 'text-gray-400 hover:text-white'}`}
             >
-              Por vencer
+              {t('Por vencer')}
             </button>
           </div>
 
           {filterExpiring && (
             <>
-              <span className="text-gray-400 text-sm">próximos</span>
+              <span className="text-gray-400 text-sm">{t('próximos')}</span>
               <input
                 type="number" min={0} value={threshold}
                 onChange={e => setThreshold(Math.max(0, parseInt(e.target.value) || 0))}
                 className="w-16 bg-gray-800 text-white border border-gray-700 rounded-md px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-blue-500 text-center"
               />
-              <span className="text-gray-400 text-sm">días</span>
+              <span className="text-gray-400 text-sm">{t('días')}</span>
             </>
           )}
 
@@ -245,14 +247,14 @@ export default function CuentasView({ rows: initialRows, service, serviceId }: P
               onChange={e => setFilterService(e.target.value)}
               className="bg-gray-800 text-gray-300 text-sm rounded-md px-3 py-1 border border-gray-700 outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="">Todos los servicios</option>
+              <option value="">{t('Todos los servicios')}</option>
               {serviceOptions.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
           )}
 
           <input
             type="text"
-            placeholder={showServiceCol ? 'Buscar por correo o servicio…' : 'Buscar por correo…'}
+            placeholder={showServiceCol ? t('Buscar por correo o servicio…') : t('Buscar por correo…')}
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="bg-gray-800 text-white border border-gray-700 rounded-md px-3 py-1 text-sm outline-none focus:ring-2 focus:ring-blue-500 w-52 placeholder-gray-500"
@@ -266,10 +268,10 @@ export default function CuentasView({ rows: initialRows, service, serviceId }: P
                   disabled={selected.size === 0}
                   className="bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-colors"
                 >
-                  Renovar {selected.size > 0 ? `${selected.size} cuenta${selected.size !== 1 ? 's' : ''}` : ''}
+                  {t('Renovar')}{' '} {selected.size > 0 ? t(selected.size === 1 ? '{count} cuenta' : '{count} cuentas', { count: selected.size }) : ''}
                 </button>
                 <button onClick={exitRenewMode} className="text-gray-400 hover:text-white text-sm transition-colors">
-                  Cancelar
+                  {t('Cancelar')}
                 </button>
               </>
             ) : (
@@ -279,7 +281,7 @@ export default function CuentasView({ rows: initialRows, service, serviceId }: P
                     onClick={() => serviceId ? setShowNewAccount(true) : setShowServicePicker(p => !p)}
                     className="bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-colors"
                   >
-                    + Nueva cuenta
+                    {t('+ Nueva cuenta')}
                   </button>
                   {showServicePicker && !serviceId && (
                     <div className="absolute right-0 top-full mt-1 z-20 bg-gray-800 border border-gray-700 rounded-xl shadow-xl py-1 min-w-max">
@@ -304,34 +306,34 @@ export default function CuentasView({ rows: initialRows, service, serviceId }: P
                   onClick={() => setShowBulk(true)}
                   className="bg-gray-700 hover:bg-gray-600 text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-colors"
                 >
-                  Carga masiva
+                  {t('Carga masiva')}
                 </button>
                 <button
                   onClick={() => setRenewMode(true)}
                   className="bg-gray-700 hover:bg-gray-600 text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-colors"
                 >
-                  Renovar cuentas
+                  {t('Renovar cuentas')}
                 </button>
               </>
             )}
-            <span className="text-gray-500 text-sm">{filtered.length} cuenta{filtered.length !== 1 ? 's' : ''}</span>
+            <span className="text-gray-500 text-sm">{filtered.length} {' '}{t(filtered.length === 1 ? 'cuenta' : 'cuentas')}</span>
           </div>
         </div>
 
         {/* Filtro por fecha de creación */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-gray-500 text-xs">Creación:</span>
+          <span className="text-gray-500 text-xs">{t('Creación:')}</span>
           <input
             type="date" value={filterCreationFrom}
             onChange={e => setFilterCreationFrom(e.target.value)}
-            title="Creación desde"
+            title={t('Creación desde')}
             className="bg-gray-800 text-gray-300 text-sm rounded-md px-2 py-1 border border-gray-700 outline-none focus:ring-2 focus:ring-blue-500 scheme-dark"
           />
           <span className="text-gray-600 text-xs">—</span>
           <input
             type="date" value={filterCreationTo}
             onChange={e => setFilterCreationTo(e.target.value)}
-            title="Creación hasta"
+            title={t('Creación hasta')}
             className="bg-gray-800 text-gray-300 text-sm rounded-md px-2 py-1 border border-gray-700 outline-none focus:ring-2 focus:ring-blue-500 scheme-dark"
           />
           {(filterCreationFrom || filterCreationTo) && (
@@ -339,7 +341,7 @@ export default function CuentasView({ rows: initialRows, service, serviceId }: P
               onClick={() => { setFilterCreationFrom(''); setFilterCreationTo('') }}
               className="text-xs text-gray-500 hover:text-gray-300 transition-colors"
             >
-              Limpiar
+              {t('Limpiar')}
             </button>
           )}
         </div>
@@ -349,7 +351,7 @@ export default function CuentasView({ rows: initialRows, service, serviceId }: P
           <div className="flex items-center gap-2">
             <input
               type="text"
-              placeholder="Pega correos separados por coma para seleccionar…"
+              placeholder={t('Pega correos separados por coma para seleccionar…')}
               value={emailSearch}
               onChange={e => setEmailSearch(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') applyEmailSearch() }}
@@ -360,7 +362,7 @@ export default function CuentasView({ rows: initialRows, service, serviceId }: P
               disabled={!emailSearch.trim()}
               className="bg-gray-700 hover:bg-gray-600 disabled:opacity-40 text-white text-sm px-3 py-1 rounded-md transition-colors"
             >
-              Seleccionar
+              {t('Seleccionar')}
             </button>
           </div>
         )}
@@ -376,27 +378,27 @@ export default function CuentasView({ rows: initialRows, service, serviceId }: P
                   <input type="checkbox" checked={allSelected} onChange={toggleAll} className="accent-blue-500 w-4 h-4 cursor-pointer" />
                 </th>
               )}
-              {showServiceCol && <th className="px-4 py-3">Servicio</th>}
-              <th className="px-4 py-3">D. Falta</th>
-              <th className="px-4 py-3">F. Corte</th>
-              <th className="px-4 py-3">Correo</th>
-              <th className="px-4 py-3">Contraseña</th>
-              {!renewMode && <th className="px-4 py-3 w-20">Acciones</th>}
+              {showServiceCol && <th className="px-4 py-3">{t('Servicio')}</th>}
+              <th className="px-4 py-3">{t('D. Falta')}</th>
+              <th className="px-4 py-3">{t('F. Corte')}</th>
+              <th className="px-4 py-3">{t('Correo')}</th>
+              <th className="px-4 py-3">{t('Contraseña')}</th>
+              {!renewMode && <th className="px-4 py-3 w-20">{t('Acciones')}</th>}
             </tr>
           </thead>
           <tbody>
             {filtered.length === 0 ? (
-              <tr><td colSpan={colSpan} className="px-4 py-10 text-center text-gray-500">Sin resultados</td></tr>
+              <tr><td colSpan={colSpan} className="px-4 py-10 text-center text-gray-500">{t('Sin resultados')}</td></tr>
             ) : providerGroups.map(group => (
               <Fragment key={group.name || '__sin_proveedor__'}>
                 {/* Encabezado de grupo */}
                 <tr className="border-t border-gray-700 bg-gray-800/50">
                   <td colSpan={colSpan} className="px-4 py-1.5">
                     <span className="text-gray-300 text-xs font-semibold uppercase tracking-wide">
-                      {group.name || 'Sin proveedor'}
+                      {group.name || t('Sin proveedor')}
                     </span>
                     <span className="ml-2 text-gray-500 text-xs">
-                      {group.rows.length} cuenta{group.rows.length !== 1 ? 's' : ''}
+                      {group.rows.length} {' '}{t(group.rows.length === 1 ? 'cuenta' : 'cuentas')}
                     </span>
                   </td>
                 </tr>
@@ -429,14 +431,14 @@ export default function CuentasView({ rows: initialRows, service, serviceId }: P
                               onClick={() => setEditTarget(r)}
                               className="text-xs text-blue-400 hover:text-blue-300 transition-colors"
                             >
-                              Editar
+                              {t('Editar')}
                             </button>
                             <button
                               onClick={() => toggleBad(r)}
                               className={`text-xs transition-colors ${isBad ? 'text-red-400 hover:text-gray-400' : 'text-gray-600 hover:text-red-400'}`}
-                              title={isBad ? 'Desmarcar como mala' : 'Marcar como mala'}
+                              title={isBad ? t('Desmarcar como mala') : t('Marcar como mala')}
                             >
-                              {isBad ? '✕ Mala' : 'Mala'}
+                              {isBad ? t('✕ Mala') : t('Mala')}
                             </button>
                           </div>
                         </td>
@@ -454,12 +456,12 @@ export default function CuentasView({ rows: initialRows, service, serviceId }: P
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="bg-gray-900 border border-gray-700 rounded-2xl p-6 w-80 flex flex-col gap-5 shadow-xl">
-            <h2 className="text-white font-semibold text-lg">Renovar cuentas</h2>
+            <h2 className="text-white font-semibold text-lg">{t('Renovar cuentas')}</h2>
             <p className="text-gray-400 text-sm">
-              Se actualizará la fecha de corte de {selected.size} cuenta{selected.size !== 1 ? 's' : ''}.
+              {t('Se actualizará la fecha de corte de')}{' '} {selected.size} {' '}{t(selected.size === 1 ? 'cuenta' : 'cuentas')}.
             </p>
             <div className="flex flex-col gap-1.5">
-              <label className="text-gray-300 text-sm">Nueva fecha de corte</label>
+              <label className="text-gray-300 text-sm">{t('Nueva fecha de corte')}</label>
               <input
                 type="date" value={newCutDate}
                 onChange={e => setNewCutDate(e.target.value)}
@@ -469,14 +471,14 @@ export default function CuentasView({ rows: initialRows, service, serviceId }: P
             {error && <p className="text-red-400 text-sm">{error}</p>}
             <div className="flex gap-3 justify-end">
               <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-white text-sm px-4 py-2 rounded-lg transition-colors">
-                Cancelar
+                {t('Cancelar')}
               </button>
               <button
                 onClick={handleRenew}
                 disabled={saving || !newCutDate}
                 className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
               >
-                {saving ? 'Guardando…' : 'Confirmar'}
+                {saving ? t('Guardando…') : t('Confirmar')}
               </button>
             </div>
           </div>

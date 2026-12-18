@@ -6,6 +6,8 @@ import ConfirmDialog from '@/components/ConfirmDialog'
 import { formatDateTime, todayISO } from '@/lib/dates'
 import LocalDateTime from '@/components/LocalDateTime'
 import { escapeCsvField } from '@/lib/csv'
+import { useLocale, useT } from '@/i18n/client'
+import { translateText } from '@/i18n/translate'
 
 type ChangeLogEntry = {
   id: string
@@ -36,6 +38,8 @@ interface Props {
 const PAGE = 100
 
 export default function ChangeLogTable({ initialRows, isAdmin }: Props) {
+  const t = useT()
+  const locale = useLocale()
   const [rows, setRows] = useState(initialRows)
   const [showConfirm, setShowConfirm] = useState(false)
   const [clearing, setClearing] = useState(false)
@@ -109,12 +113,12 @@ export default function ChangeLogTable({ initialRows, isAdmin }: Props) {
     setDownloading(false)
 
     const lines = [
-      ['Fecha', 'Usuario', 'Servicio', 'Campo', 'Antes', 'Después'].join(','),
+      [t('Fecha'), t('Usuario'), t('Servicio'), t('Campo'), t('Antes'), t('Después')].join(','),
       ...all.map(r => [
-        formatDateTime(r.changed_at),
+        formatDateTime(r.changed_at, locale),
         r.changed_by_name,
-        r.service_name,
-        r.field_label,
+        translateText(locale, r.service_name),
+        translateText(locale, r.field_label),
         r.old_value ?? '',
         r.new_value ?? '',
       ].map(escapeCsvField).join(',')),
@@ -144,14 +148,14 @@ export default function ChangeLogTable({ initialRows, isAdmin }: Props) {
       <div className="flex flex-wrap items-center gap-3 mb-4">
         {isAdmin && (
           <select value={filterUser} onChange={e => setFilterUser(e.target.value)} className={selectClass}>
-            <option value="">Todos los usuarios</option>
+            <option value="">{t('Todos los usuarios')}</option>
             {users.map(u => <option key={u} value={u}>{u}</option>)}
           </select>
         )}
 
         <select value={filterService} onChange={e => setFilterService(e.target.value)} className={selectClass}>
-          <option value="">Todos los servicios</option>
-          {services.map(s => <option key={s} value={s} className="capitalize">{s}</option>)}
+          <option value="">{t('Todos los servicios')}</option>
+          {services.map(s => <option key={s} value={s} className="capitalize">{translateText(locale, s)}</option>)}
         </select>
 
         <input
@@ -159,14 +163,14 @@ export default function ChangeLogTable({ initialRows, isAdmin }: Props) {
           value={filterFrom}
           onChange={e => setFilterFrom(e.target.value)}
           className={selectClass}
-          title="Desde"
+          title={t('Desde')}
         />
         <input
           type="date"
           value={filterTo}
           onChange={e => setFilterTo(e.target.value)}
           className={selectClass}
-          title="Hasta"
+          title={t('Hasta')}
         />
 
         {(filterUser || filterService || filterFrom || filterTo) && (
@@ -174,7 +178,7 @@ export default function ChangeLogTable({ initialRows, isAdmin }: Props) {
             onClick={() => { setFilterUser(''); setFilterService(''); setFilterFrom(''); setFilterTo('') }}
             className="text-sm text-gray-500 hover:text-gray-300 transition-colors"
           >
-            Limpiar filtros
+            {t('Limpiar filtros')}
           </button>
         )}
 
@@ -185,7 +189,7 @@ export default function ChangeLogTable({ initialRows, isAdmin }: Props) {
               disabled={downloading}
               className="text-sm text-gray-300 hover:text-white border border-gray-700 hover:border-gray-500 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-40"
             >
-              {downloading ? 'Generando...' : 'Descargar reporte'}
+              {downloading ? t('Generando...') : t('Descargar reporte')}
             </button>
           )}
           {isAdmin && (
@@ -194,7 +198,7 @@ export default function ChangeLogTable({ initialRows, isAdmin }: Props) {
               disabled={clearing || rows.length === 0}
               className="text-sm text-red-400 hover:text-red-300 border border-red-800 hover:border-red-600 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-40"
             >
-              Limpiar registros
+              {t('Limpiar registros')}
             </button>
           )}
         </div>
@@ -202,20 +206,20 @@ export default function ChangeLogTable({ initialRows, isAdmin }: Props) {
 
       <div className="rounded-xl overflow-auto border border-gray-800">
         {visible.length === 0 ? (
-          <div className="bg-gray-900 text-gray-500 text-sm text-center py-12">Sin registros</div>
+          <div className="bg-gray-900 text-gray-500 text-sm text-center py-12">{t('Sin registros')}</div>
         ) : (
           <table className="w-full text-sm">
             <thead className="bg-gray-800 text-gray-400">
               <tr>
-                <th className="text-left px-4 py-3">Fecha</th>
-                <th className="text-left px-4 py-3">Usuario</th>
-                <th className="text-left px-4 py-3">Servicio</th>
-                <th className="text-left px-4 py-3">Cuenta</th>
-                <th className="text-left px-4 py-3">Teléfono</th>
-                <th className="text-left px-4 py-3">Perfil</th>
-                <th className="text-left px-4 py-3">Campo</th>
-                <th className="text-left px-4 py-3">Antes</th>
-                <th className="text-left px-4 py-3">Después</th>
+                <th className="text-left px-4 py-3">{t('Fecha')}</th>
+                <th className="text-left px-4 py-3">{t('Usuario')}</th>
+                <th className="text-left px-4 py-3">{t('Servicio')}</th>
+                <th className="text-left px-4 py-3">{t('Cuenta')}</th>
+                <th className="text-left px-4 py-3">{t('Teléfono')}</th>
+                <th className="text-left px-4 py-3">{t('Perfil')}</th>
+                <th className="text-left px-4 py-3">{t('Campo')}</th>
+                <th className="text-left px-4 py-3">{t('Antes')}</th>
+                <th className="text-left px-4 py-3">{t('Después')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-800">
@@ -223,7 +227,7 @@ export default function ChangeLogTable({ initialRows, isAdmin }: Props) {
                 <tr key={row.id} className={`transition-colors ${ROW_CLS[row.change_type ?? 'update'] ?? ROW_CLS.update}`}>
                   <td className="px-4 py-3 text-gray-400 whitespace-nowrap"><LocalDateTime iso={row.changed_at} /></td>
                   <td className="px-4 py-3 text-white">{row.changed_by_name}</td>
-                  <td className="px-4 py-3 text-gray-400 capitalize">{row.service_name}</td>
+                  <td className="px-4 py-3 text-gray-400 capitalize">{translateText(locale, row.service_name)}</td>
                   <td className="px-4 py-3 text-gray-300 font-mono text-xs max-w-40 truncate" title={row.account_email ?? ''}>
                     {row.account_email ?? <span className="text-gray-600 font-sans">—</span>}
                   </td>
@@ -233,12 +237,12 @@ export default function ChangeLogTable({ initialRows, isAdmin }: Props) {
                   <td className="px-4 py-3 text-gray-400 text-center">
                     {row.profile_number != null ? row.profile_number : <span className="text-gray-600">—</span>}
                   </td>
-                  <td className="px-4 py-3 text-gray-300">{row.field_label}</td>
+                  <td className="px-4 py-3 text-gray-300">{translateText(locale, row.field_label)}</td>
                   <td className="px-4 py-3 text-red-400 font-mono">
-                    {row.old_value ?? <span className="text-gray-600 font-sans not-italic">vacío</span>}
+                    {row.old_value ?? <span className="text-gray-600 font-sans not-italic">{t('vacío')}</span>}
                   </td>
                   <td className="px-4 py-3 text-green-400 font-mono">
-                    {row.new_value ?? <span className="text-gray-600 font-sans not-italic">vacío</span>}
+                    {row.new_value ?? <span className="text-gray-600 font-sans not-italic">{t('vacío')}</span>}
                   </td>
                 </tr>
               ))}
@@ -254,16 +258,16 @@ export default function ChangeLogTable({ initialRows, isAdmin }: Props) {
             disabled={loadingMore}
             className="text-sm text-gray-400 hover:text-white border border-gray-700 hover:border-gray-500 rounded-lg px-4 py-2 transition-colors disabled:opacity-50"
           >
-            {loadingMore ? 'Cargando...' : 'Cargar más'}
+            {loadingMore ? t('Cargando...') : t('Cargar más')}
           </button>
         </div>
       )}
 
       {showConfirm && (
         <ConfirmDialog
-          title="Limpiar registro de cambios"
-          description="¿Eliminar todos los registros de cambios? Esta acción no se puede deshacer."
-          confirmLabel="Limpiar"
+          title={t('Limpiar registro de cambios')}
+          description={t('¿Eliminar todos los registros de cambios? Esta acción no se puede deshacer.')}
+          confirmLabel={t('Limpiar')}
           danger
           onConfirm={handleClear}
           onClose={() => setShowConfirm(false)}

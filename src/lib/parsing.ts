@@ -1,4 +1,5 @@
 import { todayISO } from './dates'
+import type { MessageKey } from '@/i18n/translate'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const DATE_RE  = /^\d{4}-\d{2}-\d{2}$/
@@ -12,7 +13,7 @@ export interface ParsedRow {
   profiles:       number
   providerName:   string
   rowServiceName: string
-  errors:         string[]
+  errors:         MessageKey[]
 }
 
 /**
@@ -31,7 +32,7 @@ export function parseLine(raw: string, index: number): ParsedRow {
 
   const rawProfiles = parseInt(profilesRaw, 10)
   const profiles    = isNaN(rawProfiles) ? 0 : rawProfiles
-  const errors: string[] = []
+  const errors: MessageKey[] = []
 
   if (!email)                                            errors.push('Correo requerido')
   else if (!EMAIL_RE.test(email))                        errors.push('Correo inválido')

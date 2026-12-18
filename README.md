@@ -1,6 +1,6 @@
 # Subscriptions Seller
 
-A back-office web app for reselling shared streaming subscriptions: provider accounts, the profiles sold from each one, their renewal dates and the people who buy them. The interface is in Spanish.
+A back-office web app for reselling shared streaming subscriptions: provider accounts, the profiles sold from each one, their renewal dates and the people who buy them. The interface is available in Spanish (default) and English.
 
 ## Features
 
@@ -55,6 +55,8 @@ Next.js 16 (App Router), React 19, Supabase (Auth, Postgres, Realtime), AG Grid 
 | `npm run lint` | ESLint |
 | `npm test` | Run the tests once |
 
-## Roadmap
+## Internationalization
 
-- Internationalization (i18n)
+Spanish text is the message key, and `src/i18n/en.ts` holds the English version of each one. To add a string, write it in Spanish inside `t('…')` and add its translation to that file; the type check fails if it is missing. The chosen language is stored in a `locale` cookie.
+
+Code comments and database object names are partly in Spanish.

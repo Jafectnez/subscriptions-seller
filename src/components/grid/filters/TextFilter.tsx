@@ -4,8 +4,10 @@ import { useCallback, useRef, useState } from 'react'
 import { useGridFilter } from 'ag-grid-react'
 import type { CustomFilterProps } from 'ag-grid-react'
 import type { IDoesFilterPassParams } from 'ag-grid-community'
+import { useT } from '@/i18n/client'
 
 export default function TextFilter({ getValue, onModelChange }: CustomFilterProps) {
+  const t = useT()
   const [text, setText] = useState('')
   const textRef = useRef('')
 
@@ -30,7 +32,7 @@ export default function TextFilter({ getValue, onModelChange }: CustomFilterProp
         type="text"
         value={text}
         onChange={handleChange}
-        placeholder="Contiene..."
+        placeholder={t('Contiene...')}
         className="w-full bg-gray-800 text-gray-50 border border-gray-700 rounded-md px-2.5 py-1.5 text-sm outline-none"
       />
     </div>

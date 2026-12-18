@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { useT } from '@/i18n/client'
+import LanguageSwitcher from '@/components/LanguageSwitcher'
 
 interface Props {
   email: string
@@ -7,6 +9,7 @@ interface Props {
 }
 
 export default function AppHeader({ email, fullName, role }: Props) {
+  const t = useT()
   return (
     <header className="flex items-center justify-between px-6 py-3 bg-gray-900 border-b border-gray-800 shrink-0">
       <div className="flex items-center gap-6">
@@ -19,48 +22,49 @@ export default function AppHeader({ email, fullName, role }: Props) {
             href="/dashboard/servicios"
             className="text-sm text-gray-400 hover:text-white hover:bg-gray-800 px-3 py-1.5 rounded-lg transition-colors"
           >
-            Servicios
+            {t('Servicios')}
           </Link>
           <Link
             href="/dashboard/clientes"
             className="text-sm text-gray-400 hover:text-white hover:bg-gray-800 px-3 py-1.5 rounded-lg transition-colors"
           >
-            Clientes
+            {t('Clientes')}
           </Link>
           <Link
             href="/dashboard/cuentas"
             className="text-sm text-gray-400 hover:text-white hover:bg-gray-800 px-3 py-1.5 rounded-lg transition-colors"
           >
-            Cuentas
+            {t('Cuentas')}
           </Link>
           <Link
             href="/dashboard/proveedores"
             className="text-sm text-gray-400 hover:text-white hover:bg-gray-800 px-3 py-1.5 rounded-lg transition-colors"
           >
-            Proveedores
+            {t('Proveedores')}
           </Link>
           <Link
             href="/dashboard/cambios"
             className="text-sm text-gray-400 hover:text-white hover:bg-gray-800 px-3 py-1.5 rounded-lg transition-colors"
           >
-            Cambios
+            {t('Cambios')}
           </Link>
           {role === 'admin' && (
             <Link
               href="/admin/usuarios"
               className="text-sm text-gray-400 hover:text-white hover:bg-gray-800 px-3 py-1.5 rounded-lg transition-colors"
             >
-              Usuarios
+              {t('Usuarios')}
             </Link>
           )}
         </nav>
       </div>
 
       <div className="flex items-center gap-4">
+        <LanguageSwitcher />
         <span className="text-sm text-gray-500">{fullName ?? email}</span>
         <form action="/api/auth/signout" method="post">
           <button className="text-sm text-gray-400 hover:text-white transition-colors">
-            Salir
+            {t('Salir')}
           </button>
         </form>
       </div>

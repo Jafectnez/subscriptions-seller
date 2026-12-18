@@ -2,12 +2,14 @@ import { createClient } from '@/lib/supabase/server'
 import { notFound, redirect } from 'next/navigation'
 import SubscriptionsGrid from '@/components/grid/SubscriptionsGrid'
 import ServicePresenceAvatars from '@/components/grid/ServicePresenceAvatars'
+import { getT } from '@/i18n/server'
 
 interface Props {
   params: Promise<{ service: string }>
 }
 
 export default async function ServicePage({ params }: Props) {
+  const t = await getT()
   const { service } = await params
   const supabase = await createClient()
 
@@ -48,7 +50,7 @@ export default async function ServicePage({ params }: Props) {
           <h1 className="text-xl font-bold text-white capitalize">{serviceName}</h1>
           <ServicePresenceAvatars serviceName={serviceName} />
         </div>
-        <span className="text-sm text-gray-400">{rows?.length ?? 0} registros</span>
+        <span className="text-sm text-gray-400">{rows?.length ?? 0} {' '}{t('registros')}</span>
       </div>
       <SubscriptionsGrid
         rows={rows ?? []}

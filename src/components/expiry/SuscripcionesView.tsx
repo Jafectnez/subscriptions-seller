@@ -8,6 +8,8 @@ import { formatDate, calcDays, daysCell } from '@/lib/dates'
 import { useHydrated } from '@/lib/useHydrated'
 import { validatePhone } from '@/lib/strings'
 import NuevaSubscripcionModal from '@/components/expiry/NuevaSubscripcionModal'
+import { useT } from '@/i18n/client'
+import type { MessageKey } from '@/i18n/translate'
 
 export interface SubEntry {
   id: string
@@ -41,6 +43,7 @@ interface Props {
 
 
 export default function SuscripcionesView({ rows: initialRows, userRole, serviceId }: Props) {
+  const t = useT()
   const canEditCredentials = userRole === 'admin' || userRole === 'mantenimiento'
   const [localRows, setLocalRows]                 = useState<SubEntry[]>(initialRows)
   const [filterExpiring, setFilterExpiring]       = useState(false)
@@ -62,7 +65,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
   const [showNueva, setShowNueva]                 = useState(false)
   const [hoveredPhone, setHoveredPhone]           = useState<string | null>(null)
   const hydrated = useHydrated()
-  const [phoneEditError, setPhoneEditError]       = useState<{ key: string; msg: string } | null>(null)
+  const [phoneEditError, setPhoneEditError]       = useState<{ key: string; msg: MessageKey } | null>(null)
 
   const refetch = useCallback(async () => {
     const supabase = createClient()
@@ -102,21 +105,21 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
       : localRows
     const map = new Map<string, ClientGroup>()
     for (const row of base) {
-      const key = row.phone ?? '(sin teléfono)'
+      const key = row.phone ?? t('(sin teléfono)')
       if (!map.has(key)) map.set(key, { phone: key, clientName: row.client_name, subs: [] })
       map.get(key)!.subs.push(row)
     }
     const allGroups = Array.from(map.values())
     const q = filterPhone.trim().toLowerCase()
     return q ? allGroups.filter(g => g.phone.toLowerCase().includes(q)) : allGroups
-  }, [localRows, filterExpiring, threshold, filterPhone])
+  }, [localRows, filterExpiring, threshold, filterPhone, t])
 
   const totalSubs = clientGroups.reduce((sum, g) => sum + g.subs.length, 0)
 
   async function handleRenew() {
     if (!renewTarget) return
-    if (!selectedToRenewal || selectedToRenewal.size === 0) { setError('Selecciona al menos 1 servicio a renovar'); return }
-    if (!newRenewalDate) { setError('Selecciona una fecha'); return }
+    if (!selectedToRenewal || selectedToRenewal.size === 0) { setError(t('Selecciona al menos 1 servicio a renovar')); return }
+    if (!newRenewalDate) { setError(t('Selecciona una fecha')); return }
     setSaving(true)
     setError(null)
     const supabase = createClient()
@@ -202,7 +205,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
     })
     const data = await res.json()
     setSaving(false)
-    if (!data.ok) { setError(data.error ?? 'Error al eliminar'); return }
+    if (!data.ok) { setError(data.error ? t(data.error as MessageKey) : t('Error al eliminar')); return }
     logChanges(deleted.map(s => ({
       serviceName:   s.accounts?.services?.name ?? '',
       fieldLabel:    'Perfil eliminado',
@@ -239,23 +242,23 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
 
     if (type === 'bienvenida') {
       return [
-        `Tu cuenta *${servicio}* está activa ✅`,
+        t('Tu cuenta *{service}* está activa ✅', { service: servicio }),
         `✉: ${correo}`,
         `🔐: ${clave}`,
         '',
-        ...(fecha ? [`📅: F. VENCIMIENTO: *${fecha}*`] : []),
+        ...(fecha ? [t('📅: F. VENCIMIENTO: *{date}*', { date: fecha })] : []),
         '',
-        '*_Disfruta tu compra_*',
+        t('*_Disfruta tu compra_*'),
       ].join('\n')
     } else {
       return [
-        `Hola! Informarte que hemos actualizado tu cuenta *${servicio}* debido a algunos inconvenientes por los que pasa la plataforma`,
-        `_Por favor usa la siguiente:_ ⤵️`,
+        t('Hola! Informarte que hemos actualizado tu cuenta *{service}* debido a algunos inconvenientes por los que pasa la plataforma', { service: servicio }),
+        t('_Por favor usa la siguiente:_ ⤵️'),
         `✉: ${correo}`,
         `🔐: ${clave}`,
         ...(perfil ? [`👤: ${perfil}`] : []),
         ...(pin    ? [`🔑: ${pin}`]    : []),
-        `_Disculpa los inconvenientes que te pueda causar, gracias_`,
+        t('_Disculpa los inconvenientes que te pueda causar, gracias_'),
       ].join('\n')
     }
   }
@@ -264,7 +267,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
     if (!whatsAppTarget || !whatsAppCredType) return
     const sub = whatsAppTarget.subs.find(s => s.id === selectedCredSub)
       ?? (whatsAppTarget.subs.length === 1 ? whatsAppTarget.subs[0] : null)
-    if (!sub) { setError('Selecciona un servicio'); return }
+    if (!sub) { setError(t('Selecciona un servicio')); return }
     const phone = whatsAppTarget.phone.replace(/\D/g, '')
     const text  = buildCredMessage(whatsAppCredType, sub)
     window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`, '_blank')
@@ -274,7 +277,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
 
   function handleSendWhatsApp() {
     if (!whatsAppTarget) return
-    if (selectedToWhatsApp.size === 0) { setError('Selecciona al menos 1 servicio'); return }
+    if (selectedToWhatsApp.size === 0) { setError(t('Selecciona al menos 1 servicio')); return }
 
     const nombre = whatsAppTarget.clientName ?? ''
     const phone  = whatsAppTarget.phone.replace(/\D/g, '')
@@ -283,35 +286,35 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
     const lines: string[] = []
 
     if (whatsAppMsgType === 'vence_manana') {
-      lines.push(`*¡Hola${nombre ? ` ${nombre}` : ''}!* 👋🏼`)
+      lines.push(t('*¡Hola{name}!* 👋🏼', { name: nombre ? ` ${nombre}` : '' }))
       lines.push('')
-      lines.push('Tus suscripciones vencen *MAÑANA*:')
+      lines.push(t('Tus suscripciones vencen *MAÑANA*:'))
       for (const sub of subs) {
         const fecha = sub.renewal_date
           ? (() => { const [y,m,d] = sub.renewal_date!.split('-'); return `${d}-${m}-${y}` })()
           : '—'
         const dias  = sub.renewal_date ? calcDays(sub.renewal_date) : null
-        const label = dias !== null ? `${dias} día${dias === 1 ? '' : 's'}` : ''
+        const label = dias !== null ? t(dias === 1 ? '{count} día' : '{count} días', { count: dias }) : ''
         lines.push(`📺 *${sub.accounts?.services?.name ?? '—'}* — 📅 ${fecha}${label ? ` (${label})` : ''}`)
       }
       lines.push('')
-      lines.push('_Realiza el pago *antes o el día del vencimiento* para renovar_')
+      lines.push(t('_Realiza el pago *antes o el día del vencimiento* para renovar_'))
     } else {
-      lines.push(`*¡Hola${nombre ? ` ${nombre}` : ''}!* 🙋🏽‍♂️`)
+      lines.push(t('*¡Hola{name}!* 🙋🏽‍♂️', { name: nombre ? ` ${nombre}` : '' }))
       lines.push('')
-      lines.push('🚀 Tus suscripciones están *a punto de vencer*:')
+      lines.push(t('🚀 Tus suscripciones están *a punto de vencer*:'))
       for (const sub of subs) {
         const fecha = sub.renewal_date
           ? (() => { const [y,m,d] = sub.renewal_date!.split('-'); return `${d}-${m}-${y}` })()
           : '—'
         const dias  = sub.renewal_date ? calcDays(sub.renewal_date) : null
-        const label = dias !== null ? `${dias} día${dias === 1 ? '' : 's'}` : ''
+        const label = dias !== null ? t(dias === 1 ? '{count} día' : '{count} días', { count: dias }) : ''
         lines.push(`📺 *${sub.accounts?.services?.name ?? '—'}* — 📅 ${fecha}${label ? ` (${label})` : ''}`)
       }
       lines.push('')
-      lines.push('🕒 *ESTÁN A PUNTO DE FINALIZAR*')
+      lines.push(t('🕒 *ESTÁN A PUNTO DE FINALIZAR*'))
       lines.push('')
-      lines.push('_¡AVISANOS SI DESEAS RENOVAR!_')
+      lines.push(t('_¡AVISANOS SI DESEAS RENOVAR!_'))
     }
 
     const text = lines.join('\n')
@@ -330,19 +333,19 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
             onClick={() => setFilterExpiring(false)}
             className={`px-3 py-1 text-sm rounded-md transition-colors ${!filterExpiring ? 'bg-gray-600 text-white' : 'text-gray-400 hover:text-white'}`}
           >
-            Todas
+            {t('Todas')}
           </button>
           <button
             onClick={() => setFilterExpiring(true)}
             className={`px-3 py-1 text-sm rounded-md transition-colors ${filterExpiring ? 'bg-orange-600 text-white' : 'text-gray-400 hover:text-white'}`}
           >
-            Por vencer
+            {t('Por vencer')}
           </button>
         </div>
 
         {filterExpiring && (
           <>
-            <span className="text-gray-400 text-sm">próximos</span>
+            <span className="text-gray-400 text-sm">{t('próximos')}</span>
             <input
               type="number"
               min={0}
@@ -350,13 +353,13 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
               onChange={e => setThreshold(Math.max(0, parseInt(e.target.value) || 0))}
               className="w-16 bg-gray-800 text-white border border-gray-700 rounded-md px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-blue-500 text-center"
             />
-            <span className="text-gray-400 text-sm">días</span>
+            <span className="text-gray-400 text-sm">{t('días')}</span>
           </>
         )}
 
         <input
           type="text"
-          placeholder="Buscar por teléfono…"
+          placeholder={t('Buscar por teléfono…')}
           value={filterPhone}
           onChange={e => setFilterPhone(e.target.value)}
           className="bg-gray-800 text-white border border-gray-700 rounded-md px-3 py-1 text-sm outline-none focus:ring-2 focus:ring-blue-500 w-44 placeholder-gray-500"
@@ -366,7 +369,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
             onClick={() => setFilterPhone('')}
             className="text-xs text-gray-500 hover:text-gray-300 transition-colors"
           >
-            Limpiar
+            {t('Limpiar')}
           </button>
         )}
 
@@ -375,10 +378,10 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
             onClick={() => setShowNueva(true)}
             className="bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-colors"
           >
-            + Nueva suscripción
+            {t('+ Nueva suscripción')}
           </button>
           <span className="text-gray-500 text-sm">
-            {clientGroups.length} cliente{clientGroups.length !== 1 ? 's' : ''} · {totalSubs} suscripción{totalSubs !== 1 ? 'es' : ''}
+            {clientGroups.length} {' '}{t(clientGroups.length === 1 ? 'cliente' : 'clientes')} · {totalSubs} {' '}{t(totalSubs === 1 ? 'suscripción' : 'suscripciones')}
           </span>
         </div>
       </div>
@@ -388,22 +391,22 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
         <table className="w-full text-sm text-left">
           <thead className="text-gray-400 text-xs uppercase bg-gray-900 sticky top-0 border-b border-gray-800">
             <tr>
-              <th className="px-4 py-3">Teléfono</th>
-              {!serviceId && <th className="px-4 py-3">Servicio</th>}
-              <th className="px-4 py-3">Cliente</th>
-              <th className="px-4 py-3">Correo</th>
-              <th className="px-4 py-3">Contraseña</th>
-              <th className="px-4 py-3">Perfil</th>
-              <th className="px-4 py-3">PIN</th>
-              <th className="px-4 py-3">D. Restantes</th>
-              <th className="px-4 py-3">F. Renovación</th>
-              <th className="px-4 py-3">Acciones</th>
+              <th className="px-4 py-3">{t('Teléfono')}</th>
+              {!serviceId && <th className="px-4 py-3">{t('Servicio')}</th>}
+              <th className="px-4 py-3">{t('Cliente')}</th>
+              <th className="px-4 py-3">{t('Correo')}</th>
+              <th className="px-4 py-3">{t('Contraseña')}</th>
+              <th className="px-4 py-3">{t('Perfil')}</th>
+              <th className="px-4 py-3">{t('PIN')}</th>
+              <th className="px-4 py-3">{t('D. Restantes')}</th>
+              <th className="px-4 py-3">{t('F. Renovación')}</th>
+              <th className="px-4 py-3">{t('Acciones')}</th>
             </tr>
           </thead>
           <tbody>
             {clientGroups.length === 0 ? (
               <tr>
-                <td colSpan={serviceId ? 9 : 10} className="px-4 py-10 text-center text-gray-500">Sin resultados</td>
+                <td colSpan={serviceId ? 9 : 10} className="px-4 py-10 text-center text-gray-500">{t('Sin resultados')}</td>
               </tr>
             ) : clientGroups.map(group =>
               group.subs.map((sub, i) => {
@@ -436,7 +439,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                             }`}
                           />
                           {phoneEditError?.key === group.phone && (
-                            <span className="text-red-400 text-xs px-1">{phoneEditError.msg}</span>
+                            <span className="text-red-400 text-xs px-1">{t(phoneEditError.msg)}</span>
                           )}
                         </div>
                       </td>
@@ -488,19 +491,19 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                             onClick={() => { setRenewTarget(group); setSelectedToRenewal(new Set()); setNewRenewalDate(''); setError(null) }}
                             className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
                           >
-                            Renovar
+                            {t('Renovar')}
                           </button>
                           <button
                             onClick={() => openWhatsAppOptions(group)}
                             className="bg-green-900/40 hover:bg-green-900/70 text-green-400 text-xs font-medium px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
                           >
-                            WhatsApp
+                            {t('WhatsApp')}
                           </button>
                           <button
                             onClick={() => openDeleteModal(group)}
                             className="bg-red-900/40 hover:bg-red-900/70 text-red-400 text-xs font-medium px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
                           >
-                            Borrar perfil
+                            {t('Borrar perfil')}
                           </button>
                         </div>
                       </td>
@@ -517,11 +520,11 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
       {renewTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="bg-gray-900 border border-gray-700 rounded-2xl p-6 w-80 flex flex-col gap-5 shadow-xl">
-            <h2 className="text-white font-semibold text-lg">Renovar</h2>
+            <h2 className="text-white font-semibold text-lg">{t('Renovar')}</h2>
             <p className="text-gray-400 text-sm">
-              Se actualizará la fecha de renovación de{' '}
-              <span className="text-white">{renewTarget.subs.length} suscripción{renewTarget.subs.length !== 1 ? 'es' : ''}</span>{' '}
-              del cliente <span className="text-white">{renewTarget.phone}</span>.
+              {t('Se actualizará la fecha de renovación de')}{' '}
+              <span className="text-white">{renewTarget.subs.length} {' '}{t(renewTarget.subs.length === 1 ? 'suscripción' : 'suscripciones')}</span>{' '}
+              {t('del cliente')}{' '} <span className="text-white">{renewTarget.phone}</span>.
             </p>
             <div className="flex flex-col gap-1.5">
               <label className="flex items-center gap-3 px-1 py-1 cursor-pointer">
@@ -534,7 +537,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                   }}
                   className="accent-blue-500 w-4 h-4 shrink-0"
                 />
-                <span className="text-gray-400 text-xs uppercase tracking-wide">Seleccionar todo</span>
+                <span className="text-gray-400 text-xs uppercase tracking-wide">{t('Seleccionar todo')}</span>
               </label>
               {renewTarget.subs.map(sub => (
                 <label
@@ -557,12 +560,12 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                       {sub.client_name && <span className="text-gray-400"> — {sub.client_name}</span>}
                     </span>
                     <span className="text-gray-400 text-xs">
-                      Perfil {sub.profile_number ?? '—'} · Vence {formatDate(sub.renewal_date)}
+                      {t('Perfil')}{' '} {sub.profile_number ?? '—'} {' '}{t('· Vence')}{' '} {formatDate(sub.renewal_date)}
                     </span>
                   </div>
                 </label>
               ))}
-              <label className="text-gray-300 text-sm mt-1">Nueva fecha de renovación</label>
+              <label className="text-gray-300 text-sm mt-1">{t('Nueva fecha de renovación')}</label>
               <input
                 type="date"
                 value={newRenewalDate}
@@ -573,14 +576,14 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
             {error && <p className="text-red-400 text-sm">{error}</p>}
             <div className="flex gap-3 justify-end">
               <button onClick={() => setRenewTarget(null)} className="text-gray-400 hover:text-white text-sm px-4 py-2 rounded-lg transition-colors">
-                Cancelar
+                {t('Cancelar')}
               </button>
               <button
                 onClick={handleRenew}
                 disabled={saving || !newRenewalDate}
                 className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
               >
-                {saving ? 'Guardando…' : 'Confirmar'}
+                {saving ? t('Guardando…') : t('Confirmar')}
               </button>
             </div>
           </div>
@@ -594,7 +597,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
 
             {/* Header */}
             <div>
-              <h2 className="text-white font-semibold text-lg">Enviar WhatsApp</h2>
+              <h2 className="text-white font-semibold text-lg">{t('Enviar WhatsApp')}</h2>
               <p className="text-gray-400 text-sm mt-0.5">
                 {whatsAppTarget.phone}
                 {whatsAppTarget.clientName && (
@@ -612,8 +615,8 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                 >
                   <span className="text-xl">✉️</span>
                   <div>
-                    <p className="text-sm font-medium">Bienvenida</p>
-                    <p className="text-xs text-gray-400">Credenciales de acceso</p>
+                    <p className="text-sm font-medium">{t('Bienvenida')}</p>
+                    <p className="text-xs text-gray-400">{t('Credenciales de acceso')}</p>
                   </div>
                 </button>
                 <button
@@ -622,8 +625,8 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                 >
                   <span className="text-xl">🔄</span>
                   <div>
-                    <p className="text-sm font-medium">Actualización</p>
-                    <p className="text-xs text-gray-400">Notifica cambios en la cuenta</p>
+                    <p className="text-sm font-medium">{t('Actualización')}</p>
+                    <p className="text-xs text-gray-400">{t('Notifica cambios en la cuenta')}</p>
                   </div>
                 </button>
                 <button
@@ -632,8 +635,8 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                 >
                   <span className="text-xl">📅</span>
                   <div>
-                    <p className="text-sm font-medium">Vencimiento</p>
-                    <p className="text-xs text-gray-400">Aviso de próximo vencimiento</p>
+                    <p className="text-sm font-medium">{t('Vencimiento')}</p>
+                    <p className="text-xs text-gray-400">{t('Aviso de próximo vencimiento')}</p>
                   </div>
                 </button>
               </div>
@@ -643,7 +646,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
             {whatsAppStep === 'credenciales' && (
               whatsAppTarget.subs.length > 1 ? (
                 <div className="flex flex-col gap-1.5">
-                  <p className="text-gray-400 text-xs uppercase tracking-wide">Selecciona el servicio</p>
+                  <p className="text-gray-400 text-xs uppercase tracking-wide">{t('Selecciona el servicio')}</p>
                   {whatsAppTarget.subs.map(sub => (
                     <label
                       key={sub.id}
@@ -662,7 +665,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                           {sub.client_name && <span className="text-gray-400"> — {sub.client_name}</span>}
                         </span>
                         <span className="text-gray-400 text-xs">
-                          {sub.accounts?.email ?? ''} · Perfil {sub.profile_number ?? '—'}
+                          {sub.accounts?.email ?? ''} {' '}{t('· Perfil')}{' '} {sub.profile_number ?? '—'}
                         </span>
                       </div>
                     </label>
@@ -670,7 +673,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                 </div>
               ) : (
                 <p className="text-gray-400 text-sm">
-                  Servicio: <span className="text-white">{whatsAppTarget.subs[0]?.accounts?.services?.name ?? '—'}</span>
+                  {t('Servicio:')}{' '} <span className="text-white">{whatsAppTarget.subs[0]?.accounts?.services?.name ?? '—'}</span>
                   {whatsAppTarget.subs[0]?.client_name && (
                     <span className="text-gray-400"> — {whatsAppTarget.subs[0].client_name}</span>
                   )}
@@ -686,19 +689,19 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                     onClick={() => setWhatsAppMsgType('vence_manana')}
                     className={`flex-1 py-2 text-sm rounded-lg font-medium transition-colors ${whatsAppMsgType === 'vence_manana' ? 'bg-orange-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
                   >
-                    📅 Vence mañana
+                    {t('📅 Vence mañana')}
                   </button>
                   <button
                     onClick={() => setWhatsAppMsgType('por_vencer')}
                     className={`flex-1 py-2 text-sm rounded-lg font-medium transition-colors ${whatsAppMsgType === 'por_vencer' ? 'bg-yellow-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
                   >
-                    ⏰ Por vencer
+                    {t('⏰ Por vencer')}
                   </button>
                 </div>
 
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between">
-                    <p className="text-gray-400 text-xs uppercase tracking-wide">Servicios a incluir</p>
+                    <p className="text-gray-400 text-xs uppercase tracking-wide">{t('Servicios a incluir')}</p>
                     <label className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="checkbox"
@@ -709,7 +712,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                         }}
                         className="accent-green-500 w-4 h-4"
                       />
-                      <span className="text-gray-400 text-xs">Seleccionar todo</span>
+                      <span className="text-gray-400 text-xs">{t('Seleccionar todo')}</span>
                     </label>
                   </div>
                   {whatsAppTarget.subs.map(sub => {
@@ -737,7 +740,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                           </span>
                           <div className="flex gap-2 text-xs">
                             <span className="text-gray-400">📅 {formatDate(sub.renewal_date)}</span>
-                            <span className={dc.cls}>{dc.label} días</span>
+                            <span className={dc.cls}>{dc.label} {' '}{t('días')}</span>
                           </div>
                         </div>
                       </label>
@@ -756,14 +759,14 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                   onClick={() => { setWhatsAppStep('options'); setError(null) }}
                   className="text-gray-400 hover:text-white text-sm px-4 py-2 rounded-lg transition-colors"
                 >
-                  ← Volver
+                  {t('← Volver')}
                 </button>
               )}
               <button
                 onClick={() => { setWhatsAppTarget(null); setWhatsAppStep(null); setError(null) }}
                 className="text-gray-400 hover:text-white text-sm px-4 py-2 rounded-lg transition-colors"
               >
-                Cancelar
+                {t('Cancelar')}
               </button>
               {whatsAppStep === 'vencimiento' && (
                 <button
@@ -771,7 +774,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                   disabled={selectedToWhatsApp.size === 0}
                   className="bg-green-600 hover:bg-green-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
                 >
-                  Abrir WhatsApp
+                  {t('Abrir WhatsApp')}
                 </button>
               )}
               {whatsAppStep === 'credenciales' && (
@@ -780,7 +783,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                   disabled={!selectedCredSub && whatsAppTarget.subs.length > 1}
                   className="bg-green-600 hover:bg-green-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
                 >
-                  Abrir WhatsApp
+                  {t('Abrir WhatsApp')}
                 </button>
               )}
             </div>
@@ -800,9 +803,9 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="bg-gray-900 border border-gray-700 rounded-2xl p-6 w-96 flex flex-col gap-5 shadow-xl">
-            <h2 className="text-white font-semibold text-lg">Borrar perfil</h2>
+            <h2 className="text-white font-semibold text-lg">{t('Borrar perfil')}</h2>
             <p className="text-gray-400 text-sm">
-              Selecciona los perfiles a borrar de{' '}
+              {t('Selecciona los perfiles a borrar de')}{' '}
               <span className="text-white">{deleteTarget.phone}</span>:
             </p>
             <div className="flex flex-col gap-2">
@@ -816,7 +819,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                   }}
                   className="accent-blue-500 w-4 h-4 shrink-0"
                 />
-                <span className="text-gray-400 text-xs uppercase tracking-wide">Seleccionar todo</span>
+                <span className="text-gray-400 text-xs uppercase tracking-wide">{t('Seleccionar todo')}</span>
               </label>
               {deleteTarget.subs.map(sub => (
                 <label
@@ -839,7 +842,7 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
                       {sub.client_name && <span className="text-gray-400"> — {sub.client_name}</span>}
                     </span>
                     <span className="text-gray-400 text-xs">
-                      Perfil {sub.profile_number ?? '—'} · Vence {formatDate(sub.renewal_date)}
+                      {t('Perfil')}{' '} {sub.profile_number ?? '—'} {' '}{t('· Vence')}{' '} {formatDate(sub.renewal_date)}
                     </span>
                   </div>
                 </label>
@@ -848,14 +851,14 @@ export default function SuscripcionesView({ rows: initialRows, userRole, service
             {error && <p className="text-red-400 text-sm">{error}</p>}
             <div className="flex gap-3 justify-end">
               <button onClick={() => setDeleteTarget(null)} className="text-gray-400 hover:text-white text-sm px-4 py-2 rounded-lg transition-colors">
-                Cancelar
+                {t('Cancelar')}
               </button>
               <button
                 onClick={handleDelete}
                 disabled={saving || selectedToDelete.size === 0}
                 className="bg-red-600 hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
               >
-                {saving ? 'Borrando…' : `Borrar perfil${selectedToDelete.size !== 1 ? 'es' : ''} (${selectedToDelete.size})`}
+                {saving ? t('Borrando…') : t(selectedToDelete.size === 1 ? 'Borrar perfil ({count})' : 'Borrar perfiles ({count})', { count: selectedToDelete.size })}
               </button>
             </div>
           </div>

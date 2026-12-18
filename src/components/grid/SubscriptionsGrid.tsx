@@ -92,6 +92,8 @@ const localeText = {
 import { hashUserId } from '@/lib/presenceColors'
 import { formatDate as libFormatDate, daysStyle, calcDays } from '@/lib/dates'
 import { hashString } from '@/lib/strings'
+import { useLocale, useT } from '@/i18n/client'
+import type { MessageKey } from '@/i18n/translate'
 
 type RemoteUser = { userId: string; name: string; rowId: string; colField: string; color: string }
 type PresencePayload = { userId: string; name: string; rowId: string | null; colField: string | null }
@@ -176,6 +178,8 @@ type PendingEdit = {
 }
 
 export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceName }: Props) {
+  const t = useT()
+  const locale = useLocale()
   const isAdmin = userRole === 'admin'
   const gridRef             = useRef<AgGridReact<SubscriptionRow>>(null)
   const focusedRowIdRef     = useRef<string | null>(null)
@@ -307,12 +311,12 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
   }, [confirmState, serviceName])
 
   const WHATSAPP_OPTIONS = [
-    { type: 'activacion',    label: 'Activación completa',    icon: '✅' },
-    { type: 'bienvenida',    label: 'Bienvenida simple',      icon: '✉️' },
-    { type: 'actualizacion', label: 'Actualización de cuenta',icon: '🔄' },
-    { type: 'cambio_clave',  label: 'Cambio de contraseña',   icon: '🔐' },
-    { type: 'vence_manana',  label: 'Vence mañana',           icon: '📅' },
-    { type: 'por_vencer',    label: 'Por vencer',             icon: '⏰' },
+    { type: 'activacion',    label: t('Activación completa'),    icon: '✅' },
+    { type: 'bienvenida',    label: t('Bienvenida simple'),      icon: '✉️' },
+    { type: 'actualizacion', label: t('Actualización de cuenta'),icon: '🔄' },
+    { type: 'cambio_clave',  label: t('Cambio de contraseña'),   icon: '🔐' },
+    { type: 'vence_manana',  label: t('Vence mañana'),           icon: '📅' },
+    { type: 'por_vencer',    label: t('Por vencer'),             icon: '⏰' },
   ] as const
 
   type WhatsAppType = typeof WHATSAPP_OPTIONS[number]['type']
@@ -331,76 +335,76 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
     switch (type) {
       case 'activacion':
         return [
-          `Tu cuenta *${servicio}* está activa ✅`,
+          t('Tu cuenta *{service}* está activa ✅', { service: servicio }),
           `✉: ${correo}`,
           `🔐: ${clave}`,
           ...(perfil ? [`👤: ${perfil}`] : []),
           ...(pin    ? [`🔑: ${pin}`]    : []),
           '',
-          ...(fecha  ? [`📅: F. VENCIMIENTO: *${fecha}*`] : []),
+          ...(fecha  ? [t('📅: F. VENCIMIENTO: *{date}*', { date: fecha })] : []),
           '',
-          '🧾: Condiciones del servicio:',
-          '❎: Cuenta para 1 dispositivo',
-          '❎: No compartir la cuenta 🧾',
-          '❎: No eliminar perfiles 👥',
+          t('🧾: Condiciones del servicio:'),
+          t('❎: Cuenta para 1 dispositivo'),
+          t('❎: No compartir la cuenta 🧾'),
+          t('❎: No eliminar perfiles 👥'),
           '',
-          '*_Disfruta tu compra_*',
+          t('*_Disfruta tu compra_*'),
         ].join('\n')
 
       case 'bienvenida':
         return [
-          `Tu cuenta *${servicio}* está activa ✅`,
+          t('Tu cuenta *{service}* está activa ✅', { service: servicio }),
           `✉: ${correo}`,
           `🔐: ${clave}`,
           '',
-          ...(fecha ? [`📅: F. VENCIMIENTO: *${fecha}*`] : []),
+          ...(fecha ? [t('📅: F. VENCIMIENTO: *{date}*', { date: fecha })] : []),
           '',
-          '*_Disfruta tu compra_*',
+          t('*_Disfruta tu compra_*'),
         ].join('\n')
 
       case 'actualizacion':
         return [
-          `Hola! Informarte que hemos actualizado tu cuenta *${servicio}* debido a algunos inconvenientes por los que pasa la plataforma`,
-          `_Por favor usa la siguiente:_ ⤵️`,
+          t('Hola! Informarte que hemos actualizado tu cuenta *{service}* debido a algunos inconvenientes por los que pasa la plataforma', { service: servicio }),
+          t('_Por favor usa la siguiente:_ ⤵️'),
           `✉: ${correo}`,
           `🔐: ${clave}`,
           ...(perfil ? [`👤: ${perfil}`] : []),
           ...(pin    ? [`🔑: ${pin}`]    : []),
-          `_Disculpa los inconvenientes que te pueda causar, gracias_`,
+          t('_Disculpa los inconvenientes que te pueda causar, gracias_'),
         ].join('\n')
 
       case 'cambio_clave':
         return [
-          `Informarte que hemos cambiado la *contraseña* de tu cuenta *${servicio}*`,
+          t('Informarte que hemos cambiado la *contraseña* de tu cuenta *{service}*', { service: servicio }),
           `✉️: ${correo}`,
           `🔐: *${clave}*`,
           ...(perfil ? [`👤: ${perfil}`] : []),
           ...(pin    ? [`🔑: ${pin}`]    : []),
           '',
-          '📢: _la cuenta es la misma, solo es cambio de clave._',
+          t('📢: _la cuenta es la misma, solo es cambio de clave._'),
           '',
-          '_Disculpa los inconvenientes, gracias_',
+          t('_Disculpa los inconvenientes, gracias_'),
         ].join('\n')
 
       case 'vence_manana':
         return [
-          `*¡Hola${nombre ? ` ${nombre}` : ''}!* 👋🏼 Tu suscripción:`,
+          t('*¡Hola{name}!* 👋🏼 Tu suscripción:', { name: nombre ? ` ${nombre}` : '' }),
           `📺: ${servicio}`,
           `✉: ${correo}`,
-          `📆: *Finaliza* en *MAÑANA*`,
+          t('📆: *Finaliza* en *MAÑANA*'),
           '',
-          '_Si deseas renovar solo debes realizar el pago correspondiente *antes o el día de vencimiento*_',
+          t('_Si deseas renovar solo debes realizar el pago correspondiente *antes o el día de vencimiento*_'),
         ].join('\n')
 
       case 'por_vencer':
         return [
-          `*¡Hola${nombre ? ` ${nombre}` : ''}!* 🙋🏽‍♂️`,
-          `🚀 Tu suscripción *${servicio}*`,
+          t('*¡Hola{name}!* 🙋🏽‍♂️', { name: nombre ? ` ${nombre}` : '' }),
+          t('🚀 Tu suscripción *{service}*', { service: servicio }),
           `📧: ${correo}`,
           '',
-          '🕒 *ESTÁ A PUNTO DE FINALIZAR*',
+          t('🕒 *ESTÁ A PUNTO DE FINALIZAR*'),
           '',
-          '_¡AVISANOS SI DESEAS RENOVAR!_',
+          t('_¡AVISANOS SI DESEAS RENOVAR!_'),
         ].join('\n')
     }
   }
@@ -729,20 +733,20 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
     const date   = { filter: NumberDateFilter, filterParams: { type: 'date'   }, valueFormatter: formatDate, cellDataType: 'dateString' as const }
 
     const staticCols: ColDef<SubscriptionRow>[] = [
-      { field: 'creation_date',  headerName: 'F. Creación',  editable: isAdmin, width: 120, ...date },
-      { field: 'cut_date',       headerName: 'F. Corte',     editable: isAdmin, width: 110, cellStyle: cutDateStyle,     ...date },
-      { field: 'days_until_cut', valueGetter: p => daysFrom(p.data?.cut_date), headerName: 'D. Falta',     editable: false,   width: 90,  cellStyle: cutDateStyle,     ...num  },
-      { field: 'provider_name',  headerName: 'Proveedor',    editable: false,   width: 130, sort: 'asc', sortIndex: 0, ...text },
-      { field: 'email_key',      headerName: 'Clave Correo', editable: true,    width: 130, ...text },
-      { field: 'email',          headerName: 'Correo',       editable: true,    width: 200, sort: 'asc', sortIndex: 1, ...text },
-      { field: 'password',       headerName: 'Contraseña',   editable: true,    width: 130, ...text },
-      { field: 'client_name',    headerName: 'Cliente',      editable: true,    width: 160, ...text },
-      { field: 'phone',          headerName: 'Teléfono',     editable: true,    width: 140, ...text },
-      { field: 'profile_number', headerName: 'Perfil',       editable: true,    width: 80,  ...num  },
-      { field: 'pin',            headerName: 'PIN',          editable: true,    width: 90,  ...text },
-      { field: 'start_date',     headerName: 'F. Inicio',    editable: true,    width: 110, ...date },
-      { field: 'renewal_date',   headerName: 'F. Renov.',    editable: true,    width: 110, cellStyle: renewalDateStyle, ...date },
-      { field: 'days_remaining', valueGetter: p => daysFrom(p.data?.renewal_date), headerName: 'D. Restantes', editable: false,   width: 110, cellStyle: renewalDateStyle, ...num  },
+      { field: 'creation_date',  headerName: t('F. Creación'),  editable: isAdmin, width: 120, ...date },
+      { field: 'cut_date',       headerName: t('F. Corte'),     editable: isAdmin, width: 110, cellStyle: cutDateStyle,     ...date },
+      { field: 'days_until_cut', valueGetter: p => daysFrom(p.data?.cut_date), headerName: t('D. Falta'),     editable: false,   width: 90,  cellStyle: cutDateStyle,     ...num  },
+      { field: 'provider_name',  headerName: t('Proveedor'),    editable: false,   width: 130, sort: 'asc', sortIndex: 0, ...text },
+      { field: 'email_key',      headerName: t('Clave Correo'), editable: true,    width: 130, ...text },
+      { field: 'email',          headerName: t('Correo'),       editable: true,    width: 200, sort: 'asc', sortIndex: 1, ...text },
+      { field: 'password',       headerName: t('Contraseña'),   editable: true,    width: 130, ...text },
+      { field: 'client_name',    headerName: t('Cliente'),      editable: true,    width: 160, ...text },
+      { field: 'phone',          headerName: t('Teléfono'),     editable: true,    width: 140, ...text },
+      { field: 'profile_number', headerName: t('Perfil'),       editable: true,    width: 80,  ...num  },
+      { field: 'pin',            headerName: t('PIN'),          editable: true,    width: 90,  ...text },
+      { field: 'start_date',     headerName: t('F. Inicio'),    editable: true,    width: 110, ...date },
+      { field: 'renewal_date',   headerName: t('F. Renov.'),    editable: true,    width: 110, cellStyle: renewalDateStyle, ...date },
+      { field: 'days_remaining', valueGetter: p => daysFrom(p.data?.renewal_date), headerName: t('D. Restantes'), editable: false,   width: 110, cellStyle: renewalDateStyle, ...num  },
     ]
 
     const dynamicCols: ColDef<SubscriptionRow>[] = serviceColumns.map(col => ({
@@ -760,7 +764,7 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
     }))
 
     return [...staticCols, ...dynamicCols]
-  }, [isAdmin, serviceColumns])
+  }, [isAdmin, serviceColumns, t])
 
   const defaultColDef = useMemo<ColDef>(() => ({
     sortable: true,
@@ -775,10 +779,10 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
         return { name, color: remote.color }
       }
       // Prioridad 2: cuenta marcada como mala
-      if (p.data?.is_bad) return { name: 'Cuenta mala', color: '#7f1d1d' }
+      if (p.data?.is_bad) return { name: t('Cuenta mala'), color: '#7f1d1d' }
       return undefined
     },
-  }), [])
+  }), [t])
 
   return (
     <div className="flex flex-col flex-1 min-h-0 w-full overflow-hidden">
@@ -797,7 +801,7 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
               onChange={e => setFilterProvider(e.target.value)}
               className="bg-gray-800 text-gray-300 text-sm rounded-lg px-3 py-1.5 border border-gray-700 outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="">Todos los proveedores</option>
+              <option value="">{t('Todos los proveedores')}</option>
               {providerOptions.map(p => <option key={p} value={p}>{p}</option>)}
             </select>
           )}
@@ -806,7 +810,7 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
               onClick={() => setFilterProvider('')}
               className="text-sm text-gray-500 hover:text-gray-300 transition-colors"
             >
-              Limpiar
+              {t('Limpiar')}
             </button>
           )}
         </div>
@@ -816,13 +820,13 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
               onClick={() => setShowBulkModal(true)}
               className="bg-gray-700 hover:bg-gray-600 text-white text-sm font-medium rounded-lg px-4 py-2 transition-colors"
             >
-              + Carga masiva
+              {t('+ Carga masiva')}
             </button>
             <button
               onClick={() => setShowModal(true)}
               className="bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg px-4 py-2 transition-colors"
             >
-              + Nueva cuenta
+              {t('+ Nueva cuenta')}
             </button>
           </div>
         )}
@@ -845,7 +849,7 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
           isExternalFilterPresent={isExternalFilterPresent}
           doesExternalFilterPass={doesExternalFilterPass}
           preventDefaultOnContextMenu
-          localeText={localeText}
+          localeText={locale === 'es' ? localeText : undefined}
           stopEditingWhenCellsLoseFocus
           animateRows
           domLayout="normal"
@@ -865,7 +869,7 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
                   className="w-full text-left px-4 py-2 text-sm text-green-400 hover:bg-gray-700 transition-colors flex items-center justify-between"
                   onClick={() => setWhatsAppSubmenuOpen(o => !o)}
                 >
-                  <span>Enviar WhatsApp</span>
+                  <span>{t('Enviar WhatsApp')}</span>
                   <span className="ml-2 text-xs opacity-60">{whatsAppSubmenuOpen ? '▲' : '▼'}</span>
                 </button>
                 {whatsAppSubmenuOpen && WHATSAPP_OPTIONS.map(opt => (
@@ -884,7 +888,7 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
               className="w-full text-left px-4 py-2 text-sm text-gray-200 hover:bg-gray-700 transition-colors"
               onClick={() => { handleAddRow(contextMenu.row); setContextMenu(null) }}
             >
-              Nuevo perfil
+              {t('Nuevo perfil')}
             </button>
 
             {isAdmin && (
@@ -892,7 +896,7 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
                 className="w-full text-left px-4 py-2 text-sm text-gray-200 hover:bg-gray-700 transition-colors"
                 onClick={() => { setShowAddColumn(true); setContextMenu(null) }}
               >
-                Nueva columna
+                {t('Nueva columna')}
               </button>
             )}
 
@@ -900,7 +904,7 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
               className={`w-full text-left px-4 py-2 text-sm transition-colors ${contextMenu.row.is_bad ? 'text-gray-400 hover:bg-gray-700' : 'text-red-400 hover:bg-gray-700'}`}
               onClick={() => handleToggleBad(contextMenu.row)}
             >
-              {contextMenu.row.is_bad ? '✓ Desmarcar cuenta mala' : '✕ Marcar cuenta como mala'}
+              {contextMenu.row.is_bad ? t('✓ Desmarcar cuenta mala') : t('✕ Marcar cuenta como mala')}
             </button>
 
             <div className="border-t border-gray-700 my-1" />
@@ -909,7 +913,7 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
               className="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-gray-700 transition-colors"
               onClick={() => { setConfirmState({ type: 'delete-row', row: contextMenu.row }); setContextMenu(null) }}
             >
-              Eliminar perfil
+              {t('Eliminar perfil')}
             </button>
 
             {isAdmin && (
@@ -917,7 +921,7 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
                 className="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-gray-700 transition-colors"
                 onClick={() => { setConfirmState({ type: 'delete-account', row: contextMenu.row }); setContextMenu(null) }}
               >
-                Eliminar cuenta
+                {t('Eliminar cuenta')}
               </button>
             )}
           </div>
@@ -926,9 +930,9 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
 
       {pendingEdit && (
         <ConfirmDialog
-          title={`Modificar ${CONFIRM_FIELDS[pendingEdit.field]}`}
-          description={`¿Cambiar de "${pendingEdit.oldValue ?? ''}" a "${pendingEdit.newValue ?? ''}"?`}
-          confirmLabel="Guardar"
+          title={t('Modificar {field}', { field: t(CONFIRM_FIELDS[pendingEdit.field] as MessageKey) })}
+          description={t('¿Cambiar de "{from}" a "{to}"?', { from: String(pendingEdit.oldValue ?? ''), to: String(pendingEdit.newValue ?? '') })}
+          confirmLabel={t('Guardar')}
           onConfirm={handleConfirmEdit}
           onClose={handleCancelEdit}
         />
@@ -936,9 +940,9 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
 
       {confirmState?.type === 'delete-row' && (
         <ConfirmDialog
-          title="Eliminar perfil"
-          description={`¿Eliminar el perfil ${confirmState.row.profile_number ?? ''} de ${confirmState.row.email}?`}
-          confirmLabel="Eliminar"
+          title={t('Eliminar perfil')}
+          description={t('¿Eliminar el perfil {profile} de {email}?', { profile: confirmState.row.profile_number ?? '', email: confirmState.row.email })}
+          confirmLabel={t('Eliminar')}
           danger
           onConfirm={handleDeleteRow}
           onClose={() => setConfirmState(null)}
@@ -947,9 +951,9 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
 
       {confirmState?.type === 'delete-account' && (
         <ConfirmDialog
-          title="Eliminar cuenta"
-          description={`¿Eliminar la cuenta ${confirmState.row.email} y todos sus perfiles? Esta acción no se puede deshacer.`}
-          confirmLabel="Eliminar cuenta"
+          title={t('Eliminar cuenta')}
+          description={t('¿Eliminar la cuenta {email} y todos sus perfiles? Esta acción no se puede deshacer.', { email: confirmState.row.email })}
+          confirmLabel={t('Eliminar cuenta')}
           danger
           onConfirm={handleDeleteAccount}
           onClose={() => setConfirmState(null)}
@@ -1006,7 +1010,7 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
                 onClick={() => setCopyTextModal(null)}
                 className="text-gray-400 hover:text-white text-sm px-4 py-2 rounded-lg transition-colors"
               >
-                Cerrar
+                {t('Cerrar')}
               </button>
               <button
                 onClick={() => {
@@ -1020,7 +1024,7 @@ export default function SubscriptionsGrid({ rows, userRole, serviceId, serviceNa
                     : 'bg-blue-600 hover:bg-blue-500 text-white'
                 }`}
               >
-                {copied ? '✓ Copiado' : 'Copiar texto'}
+                {copied ? t('✓ Copiado') : t('Copiar texto')}
               </button>
             </div>
           </div>

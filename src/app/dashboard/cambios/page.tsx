@@ -4,8 +4,10 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
 import ChangeLogTable from '@/components/ChangeLogTable'
+import { getT } from '@/i18n/server'
 
 export default async function CambiosPage() {
+  const t = await getT()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
@@ -37,8 +39,8 @@ export default async function CambiosPage() {
     <div className="h-full overflow-y-auto">
     <div className="p-8 max-w-screen-2xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white">Registro de cambios</h1>
-        <p className="text-gray-500 text-sm mt-1">100 registros por página</p>
+        <h1 className="text-2xl font-bold text-white">{t('Registro de cambios')}</h1>
+        <p className="text-gray-500 text-sm mt-1">{t('100 registros por página')}</p>
       </div>
       <ChangeLogTable initialRows={logs ?? []} isAdmin={isAdmin} />
     </div>

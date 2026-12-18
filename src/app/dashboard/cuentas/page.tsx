@@ -1,8 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import CuentasView from '@/components/expiry/CuentasView'
+import { getT } from '@/i18n/server'
 
 export default async function CuentasPage() {
+  const t = await getT()
   const supabase = await createClient()
 
   const { data: { user } } = await supabase.auth.getUser()
@@ -21,7 +23,7 @@ export default async function CuentasPage() {
 
   return (
     <div className="h-full flex flex-col p-6 gap-4">
-      <h1 className="text-xl font-bold text-white">Cuentas</h1>
+      <h1 className="text-xl font-bold text-white">{t('Cuentas')}</h1>
 
       <CuentasView
         rows={rows ?? []}

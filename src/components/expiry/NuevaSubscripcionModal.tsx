@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/client'
 import { validatePhone } from '@/lib/strings'
 import PhoneInput from '@/components/PhoneInput'
 import { logChanges } from '@/lib/logChange'
+import { useT } from '@/i18n/client'
+import type { MessageKey } from '@/i18n/translate'
 
 interface AvailableService {
   name: string
@@ -26,6 +28,7 @@ interface Props {
 }
 
 export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
+  const t = useT()
   const [phone, setPhone]                       = useState('')
   const [clientName, setClientName]             = useState('')
   const [availableServices, setAvailableServices] = useState<AvailableService[]>([])
@@ -36,7 +39,7 @@ export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
   const [pickError, setPickError]               = useState<string | null>(null)
   const [saving, setSaving]                     = useState(false)
   const [error, setError]                       = useState<string | null>(null)
-  const [phoneError, setPhoneError]             = useState<string | null>(null)
+  const [phoneError, setPhoneError]             = useState<MessageKey | null>(null)
   const [vipPick, setVipPick]                   = useState(false)
   const lockedIdsRef                            = useRef<string[]>([])
 
@@ -134,7 +137,7 @@ export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
 
         if (accountIdFilter.length === 0) {
           setPickingService(null)
-          setPickError(`Sin perfiles ${vipPick ? 'VIP' : 'corrientes'} disponibles para ${serviceName}`)
+          setPickError(t(vipPick ? 'Sin perfiles VIP disponibles para {service}' : 'Sin perfiles corrientes disponibles para {service}', { service: serviceName }))
           return
         }
       }
@@ -149,7 +152,7 @@ export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
     setPickingService(null)
 
     if (!res.ok) {
-      setPickError(`Sin perfiles disponibles para ${serviceName}`)
+      setPickError(t('Sin perfiles disponibles para {service}', { service: serviceName }))
       return
     }
 
@@ -207,7 +210,7 @@ export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
     if (!phone.trim())            { setPhoneError('El teléfono es obligatorio'); return }
     const phoneErr = validatePhone(phone)
     if (phoneErr)                 { setPhoneError(phoneErr); return }
-    if (selectedSlots.length === 0) { setError('Agrega al menos un servicio'); return }
+    if (selectedSlots.length === 0) { setError(t('Agrega al menos un servicio')); return }
     setSaving(true)
     setError(null)
 
@@ -242,8 +245,9 @@ export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
 
       setSaving(false)
       setError(
-        `${names.join(', ')} ya ${names.length === 1 ? 'fue asignado' : 'fueron asignados'} a otro cliente. ` +
-        `Volvé a elegir ${names.length === 1 ? 'ese perfil' : 'esos perfiles'}.`
+        t(names.length === 1
+          ? '{names} ya fue asignado a otro cliente. Volvé a elegir ese perfil.'
+          : '{names} ya fueron asignados a otro cliente. Volvé a elegir esos perfiles.', { names: names.join(', ') })
       )
       return
     }
@@ -276,7 +280,7 @@ export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
 
         {/* Header */}
         <div className="flex items-center justify-between">
-          <h2 className="text-white font-semibold text-lg">Nueva suscripción</h2>
+          <h2 className="text-white font-semibold text-lg">{t('Nueva suscripción')}</h2>
           <button onClick={onClose} className="text-gray-500 hover:text-white text-2xl leading-none transition-colors">×</button>
         </div>
 
@@ -290,11 +294,11 @@ export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
               invalid={!!phoneError}
               placeholder="555 123-4567 *"
             />
-            {phoneError && <p className="text-red-400 text-xs px-1">{phoneError}</p>}
+            {phoneError && <p className="text-red-400 text-xs px-1">{t(phoneError)}</p>}
           </div>
           <input
             type="text"
-            placeholder="Nombre del cliente"
+            placeholder={t('Nombre del cliente')}
             value={clientName}
             onChange={e => setClientName(e.target.value)}
             className="bg-gray-800 text-white border border-gray-700 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-500"
@@ -304,7 +308,7 @@ export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
         {/* Servicios seleccionados */}
         {selectedSlots.length > 0 && (
           <div className="flex flex-col gap-2">
-            <p className="text-gray-400 text-xs uppercase tracking-wide">Servicios asignados</p>
+            <p className="text-gray-400 text-xs uppercase tracking-wide">{t('Servicios asignados')}</p>
             {selectedSlots.map(slot => (
               <div
                 key={slot.subscriptionId}
@@ -314,21 +318,21 @@ export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
                   <div className="flex items-center gap-2">
                     <span className="text-white text-sm font-medium capitalize">{slot.serviceName}</span>
                     {slot.isVip && (
-                      <span className="text-yellow-400 text-xs font-semibold bg-yellow-400/10 px-1.5 py-0.5 rounded">VIP</span>
+                      <span className="text-yellow-400 text-xs font-semibold bg-yellow-400/10 px-1.5 py-0.5 rounded">{t('VIP')}</span>
                     )}
                   </div>
                   <span className="text-gray-300 text-xs font-mono">{slot.email}</span>
                   <div className="flex flex-wrap gap-3 text-xs text-gray-400 font-mono">
                     <span>🔐 {slot.password}</span>
                     {slot.profileNumber != null && (
-                      <span>👤 Perfil {slot.profileNumber}</span>
+                      <span>{t('👤 Perfil')}{' '} {slot.profileNumber}</span>
                     )}
                   </div>
                 </div>
                 <button
                   onClick={() => removeSlot(slot.subscriptionId)}
                   className="text-gray-600 hover:text-red-400 transition-colors text-xl leading-none shrink-0"
-                  title="Quitar"
+                  title={t('Quitar')}
                 >
                   ×
                 </button>
@@ -340,14 +344,14 @@ export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
         {/* Picker de servicio */}
         {showPicker ? (
           <div className="flex flex-col gap-2">
-            <p className="text-gray-400 text-xs uppercase tracking-wide">Elige un servicio</p>
+            <p className="text-gray-400 text-xs uppercase tracking-wide">{t('Elige un servicio')}</p>
 
             {loadingServices && (
-              <p className="text-gray-500 text-sm">Cargando…</p>
+              <p className="text-gray-500 text-sm">{t('Cargando…')}</p>
             )}
 
             {!loadingServices && pickableServices.length === 0 && (
-              <p className="text-gray-500 text-sm">Sin servicios disponibles</p>
+              <p className="text-gray-500 text-sm">{t('Sin servicios disponibles')}</p>
             )}
 
             {pickableServices.map(s => {
@@ -365,10 +369,10 @@ export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
                     className="flex items-center justify-between bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-lg px-3 py-2.5 transition-colors disabled:opacity-60 disabled:cursor-wait text-left"
                   >
                     <span className="text-white text-sm capitalize">
-                      {loading ? `Buscando perfil…` : s.name}
+                      {loading ? t('Buscando perfil…') : s.name}
                     </span>
                     <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${style}`}>
-                      {s.count} disponible{s.count !== 1 ? 's' : ''}
+                      {s.count} {' '}{t('disponible')}{s.count !== 1 ? 's' : ''}
                     </span>
                   </button>
                   {isNetflix && (
@@ -379,7 +383,7 @@ export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
                         onChange={e => setVipPick(e.target.checked)}
                         className="accent-yellow-500 w-3.5 h-3.5"
                       />
-                      <span className="text-xs text-gray-400">Perfil VIP <span className="text-gray-500">(cuenta exclusiva de 1 perfil)</span></span>
+                      <span className="text-xs text-gray-400">{t('Perfil VIP')}{' '} <span className="text-gray-500">{t('(cuenta exclusiva de 1 perfil)')}</span></span>
                     </label>
                   )}
                 </div>
@@ -394,7 +398,7 @@ export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
               onClick={() => { setShowPicker(false); setPickError(null) }}
               className="text-gray-500 hover:text-gray-300 text-xs text-left transition-colors mt-1"
             >
-              Cancelar
+              {t('Cancelar')}
             </button>
           </div>
         ) : (
@@ -404,7 +408,7 @@ export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
             className="flex items-center gap-1.5 text-sm text-blue-400 hover:text-blue-300 disabled:text-gray-600 disabled:cursor-not-allowed transition-colors self-start"
           >
             <span className="text-lg leading-none font-light">+</span>
-            Agregar servicio
+            {t('Agregar servicio')}
           </button>
         )}
 
@@ -416,14 +420,14 @@ export default function NuevaSubscripcionModal({ onClose, onSuccess }: Props) {
             onClick={onClose}
             className="text-gray-400 hover:text-white text-sm px-4 py-2 rounded-lg transition-colors"
           >
-            Cancelar
+            {t('Cancelar')}
           </button>
           <button
             onClick={handleConfirm}
             disabled={saving || !phone.trim() || selectedSlots.length === 0}
             className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-5 py-2 rounded-lg transition-colors"
           >
-            {saving ? 'Guardando…' : `Confirmar${selectedSlots.length > 0 ? ` (${selectedSlots.length})` : ''}`}
+            {saving ? t('Guardando…') : selectedSlots.length > 0 ? t('Confirmar ({count})', { count: selectedSlots.length }) : t('Confirmar')}
           </button>
         </div>
       </div>

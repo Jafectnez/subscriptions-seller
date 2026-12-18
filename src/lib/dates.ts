@@ -1,3 +1,5 @@
+import type { Locale } from '@/i18n/config'
+
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
 /** ISO date (YYYY-MM-DD) → DD/MM/YYYY. Null, empty, or malformed → "—". */
@@ -7,12 +9,12 @@ export function formatDate(date: string | null | undefined): string {
   return `${d}/${m}/${y}`
 }
 
-const LOCALE = 'es-419' // Español Latin America
+const LOCALES: Record<Locale, string> = { es: 'es-419', en: 'en-US' }
 
 /** ISO datetime → localized date + time in the runtime (browser) timezone. Null → "—". */
-export function formatDateTime(iso: string | null | undefined): string {
+export function formatDateTime(iso: string | null | undefined, locale: Locale = 'es'): string {
   if (!iso) return '—'
-  return new Date(iso).toLocaleString(LOCALE, { dateStyle: 'short', timeStyle: 'short' })
+  return new Date(iso).toLocaleString(LOCALES[locale], { dateStyle: 'short', timeStyle: 'short' })
 }
 
 /** Today's date as YYYY-MM-DD in the runtime (browser) timezone. */

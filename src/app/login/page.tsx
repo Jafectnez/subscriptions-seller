@@ -3,8 +3,11 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { useT } from '@/i18n/client'
+import LanguageSwitcher from '@/components/LanguageSwitcher'
 
 export default function LoginPage() {
+  const t = useT()
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -22,8 +25,8 @@ export default function LoginPage() {
     if (error) {
       setError(
         error.message.toLowerCase().includes('banned')
-          ? 'Tu cuenta ha sido desactivada. Contacta al administrador.'
-          : 'Credenciales incorrectas'
+          ? t('Tu cuenta ha sido desactivada. Contacta al administrador.')
+          : t('Credenciales incorrectas')
       )
       setLoading(false)
       return
@@ -48,12 +51,13 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-950">
       <div className="w-full max-w-sm bg-gray-900 rounded-xl p-8 shadow-2xl">
+        <div className="flex justify-end mb-2"><LanguageSwitcher /></div>
         <h1 className="text-2xl font-bold text-white mb-1">Subscriptions Seller</h1>
-        <p className="text-gray-400 text-sm mb-8">Inicia sesión para continuar</p>
+        <p className="text-gray-400 text-sm mb-8">{t('Inicia sesión para continuar')}</p>
 
         <form onSubmit={handleLogin} className="flex flex-col gap-4">
           <div>
-            <label className="block text-sm text-gray-400 mb-1">Correo</label>
+            <label className="block text-sm text-gray-400 mb-1">{t('Correo')}</label>
             <input
               type="email"
               value={email}
@@ -63,7 +67,7 @@ export default function LoginPage() {
             />
           </div>
           <div>
-            <label className="block text-sm text-gray-400 mb-1">Contraseña</label>
+            <label className="block text-sm text-gray-400 mb-1">{t('Contraseña')}</label>
             <input
               type="password"
               value={password}
@@ -82,7 +86,7 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium rounded-lg py-2.5 text-sm transition-colors mt-2"
           >
-            {loading ? 'Ingresando...' : 'Ingresar'}
+            {loading ? t('Ingresando...') : t('Ingresar')}
           </button>
         </form>
       </div>

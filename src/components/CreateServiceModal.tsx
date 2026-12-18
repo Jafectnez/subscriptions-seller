@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import ModalBackdrop from '@/components/ModalBackdrop'
 import { createClient } from '@/lib/supabase/client'
+import { useT } from '@/i18n/client'
 
 interface Props {
   onSuccess: () => void
@@ -14,6 +15,7 @@ const inputCls =
 const labelCls = 'text-sm text-gray-300'
 
 export default function CreateServiceModal({ onSuccess, onClose }: Props) {
+  const t = useT()
   const [loading, setLoading] = useState(false)
   const [error, setError]     = useState<string | null>(null)
   const [name, setName]       = useState('')
@@ -25,7 +27,7 @@ export default function CreateServiceModal({ onSuccess, onClose }: Props) {
 
     const trimmed = name.trim()
     if (!trimmed) {
-      setError('El nombre del servicio es obligatorio')
+      setError(t('El nombre del servicio es obligatorio'))
       setLoading(false)
       return
     }
@@ -39,7 +41,7 @@ export default function CreateServiceModal({ onSuccess, onClose }: Props) {
       .maybeSingle()
 
     if (existing) {
-      setError(`Ya existe un servicio con el nombre "${trimmed}"`)
+      setError(t('Ya existe un servicio con el nombre "{name}"', { name: trimmed }))
       setLoading(false)
       return
     }
@@ -63,7 +65,7 @@ export default function CreateServiceModal({ onSuccess, onClose }: Props) {
       <div className="bg-gray-900 rounded-xl border border-gray-700 w-full max-w-sm mx-4">
 
         <div className="flex items-center justify-between p-5 border-b border-gray-800">
-          <h2 className="text-white font-semibold">Nuevo servicio</h2>
+          <h2 className="text-white font-semibold">{t('Nuevo servicio')}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -75,14 +77,14 @@ export default function CreateServiceModal({ onSuccess, onClose }: Props) {
 
         <form onSubmit={handleSubmit} className="p-5 flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <label className={labelCls}>Nombre *</label>
+            <label className={labelCls}>{t('Nombre *')}</label>
             <input
               required
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
               className={inputCls}
-              placeholder="Ej: Netflix"
+              placeholder={t('Ej: Netflix')}
               autoFocus
             />
           </div>
@@ -99,14 +101,14 @@ export default function CreateServiceModal({ onSuccess, onClose }: Props) {
               onClick={onClose}
               className="flex-1 bg-gray-800 hover:bg-gray-700 text-white rounded-lg py-2.5 text-sm transition-colors"
             >
-              Cancelar
+              {t('Cancelar')}
             </button>
             <button
               type="submit"
               disabled={loading}
               className="flex-1 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium rounded-lg py-2.5 text-sm transition-colors"
             >
-              {loading ? 'Guardando...' : 'Crear servicio'}
+              {loading ? t('Guardando...') : t('Crear servicio')}
             </button>
           </div>
         </form>

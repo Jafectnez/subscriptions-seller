@@ -6,6 +6,8 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import ActivityControls from '@/components/ActivityControls'
 import LocalDateTime from '@/components/LocalDateTime'
+import { getT } from '@/i18n/server'
+import type { MessageKey } from '@/i18n/translate'
 
 function duration(start: string, end: string | null) {
   const from = new Date(start).getTime()
@@ -27,6 +29,7 @@ function daysAgoISO(days: number) {
 }
 
 export default async function ActividadPage() {
+  const t = await getT()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
@@ -62,9 +65,9 @@ export default async function ActividadPage() {
             href="/admin/usuarios"
             className="text-gray-400 hover:text-white text-sm transition-colors"
           >
-            ← Usuarios
+            {t('← Usuarios')}
           </Link>
-          <h1 className="text-2xl font-bold text-white">Registro de actividad</h1>
+          <h1 className="text-2xl font-bold text-white">{t('Registro de actividad')}</h1>
         </div>
         <ActivityControls />
       </div>
@@ -73,12 +76,12 @@ export default async function ActividadPage() {
         <table className="w-full text-sm">
           <thead className="bg-gray-800 text-gray-400">
             <tr>
-              <th className="text-left px-4 py-3">Usuario</th>
-              <th className="text-left px-4 py-3">Rol</th>
-              <th className="text-left px-4 py-3">Conexión</th>
-              <th className="text-left px-4 py-3">Desconexión</th>
-              <th className="text-left px-4 py-3">Duración</th>
-              <th className="text-left px-4 py-3">Estado</th>
+              <th className="text-left px-4 py-3">{t('Usuario')}</th>
+              <th className="text-left px-4 py-3">{t('Rol')}</th>
+              <th className="text-left px-4 py-3">{t('Conexión')}</th>
+              <th className="text-left px-4 py-3">{t('Desconexión')}</th>
+              <th className="text-left px-4 py-3">{t('Duración')}</th>
+              <th className="text-left px-4 py-3">{t('Estado')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-800">
@@ -90,7 +93,7 @@ export default async function ActividadPage() {
                   <td className="px-4 py-3 text-white">
                     {p?.full_name ?? emailMap.get(log.user_id) ?? '—'}
                   </td>
-                  <td className="px-4 py-3 text-gray-400 capitalize">{p?.role ?? '—'}</td>
+                  <td className="px-4 py-3 text-gray-400 capitalize">{p?.role ? t(p.role as MessageKey) : '—'}</td>
                   <td className="px-4 py-3 text-gray-300"><LocalDateTime iso={log.connected_at} /></td>
                   <td className="px-4 py-3 text-gray-300"><LocalDateTime iso={log.disconnected_at} /></td>
                   <td className="px-4 py-3 text-gray-300">
@@ -98,8 +101,8 @@ export default async function ActividadPage() {
                   </td>
                   <td className="px-4 py-3">
                     {online
-                      ? <span className="text-green-400 font-medium">En línea</span>
-                      : <span className="text-gray-500">Desconectado</span>}
+                      ? <span className="text-green-400 font-medium">{t('En línea')}</span>
+                      : <span className="text-gray-500">{t('Desconectado')}</span>}
                   </td>
                 </tr>
               )

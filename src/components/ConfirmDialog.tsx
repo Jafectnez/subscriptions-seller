@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import ModalBackdrop from '@/components/ModalBackdrop'
+import { useT } from '@/i18n/client'
 
 interface Props {
   title: string
@@ -17,11 +18,12 @@ const COUNTDOWN = 2
 export default function ConfirmDialog({
   title,
   description,
-  confirmLabel = 'Confirmar',
+  confirmLabel,
   danger = false,
   onConfirm,
   onClose,
 }: Props) {
+  const t = useT()
   const [seconds, setSeconds] = useState(COUNTDOWN)
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export default function ConfirmDialog({
             onClick={onClose}
             className="flex-1 bg-gray-800 hover:bg-gray-700 text-white rounded-lg py-2.5 text-sm transition-colors"
           >
-            Cancelar
+            {t('Cancelar')}
           </button>
           <button
             onClick={onConfirm}
@@ -54,7 +56,7 @@ export default function ConfirmDialog({
                 : 'bg-blue-600 hover:bg-blue-500 text-white'
               }`}
           >
-            {confirmLabel}{seconds > 0 ? ` (${seconds})` : ''}
+            {confirmLabel ?? t('Confirmar')}{seconds > 0 ? ` (${seconds})` : ''}
           </button>
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { useT } from '@/i18n/client'
 
 interface PresenceUser {
   userId: string
@@ -9,6 +10,7 @@ interface PresenceUser {
 }
 
 export default function OnlineUsers() {
+  const t = useT()
   const [users, setUsers] = useState<PresenceUser[]>([])
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export default function OnlineUsers() {
   }, [])
 
   if (users.length === 0) {
-    return <p className="text-gray-500 text-sm">Ningún usuario conectado</p>
+    return <p className="text-gray-500 text-sm">{t('Ningún usuario conectado')}</p>
   }
 
   return (

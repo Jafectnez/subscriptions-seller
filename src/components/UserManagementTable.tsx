@@ -7,6 +7,8 @@ import ResetPasswordModal from '@/components/ResetPasswordModal'
 import EditUserModal from '@/components/EditUserModal'
 import LocalDateTime from '@/components/LocalDateTime'
 import type { UserRole } from '@/types/database'
+import { useT } from '@/i18n/client'
+import type { MessageKey } from '@/i18n/translate'
 
 export interface ManagedUser {
   id: string
@@ -24,6 +26,7 @@ interface Props {
 
 
 export default function UserManagementTable({ users, currentUserId }: Props) {
+  const t = useT()
   const router = useRouter()
   const [loading, setLoading]             = useState<string | null>(null)
   const [confirmTarget, setConfirmTarget] = useState<ManagedUser | null>(null)
@@ -54,11 +57,11 @@ export default function UserManagementTable({ users, currentUserId }: Props) {
         <table className="w-full text-sm">
           <thead className="bg-gray-800 text-gray-400">
             <tr>
-              <th className="text-left px-4 py-3">Usuario</th>
-              <th className="text-left px-4 py-3">Rol</th>
-              <th className="text-left px-4 py-3">F. Creación</th>
-              <th className="text-left px-4 py-3">F. Desactivación</th>
-              <th className="text-left px-4 py-3">Estado</th>
+              <th className="text-left px-4 py-3">{t('Usuario')}</th>
+              <th className="text-left px-4 py-3">{t('Rol')}</th>
+              <th className="text-left px-4 py-3">{t('F. Creación')}</th>
+              <th className="text-left px-4 py-3">{t('F. Desactivación')}</th>
+              <th className="text-left px-4 py-3">{t('Estado')}</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
@@ -79,15 +82,15 @@ export default function UserManagementTable({ users, currentUserId }: Props) {
                         ? 'bg-blue-900 text-blue-300'
                         : 'bg-gray-800 text-gray-400'
                     }`}>
-                      {user.role}
+                      {t(user.role as MessageKey)}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-gray-300"><LocalDateTime iso={user.created_at} /></td>
                   <td className="px-4 py-3 text-gray-300"><LocalDateTime iso={user.disabled_at} /></td>
                   <td className="px-4 py-3">
                     {isActive
-                      ? <span className="text-green-400 font-medium">Activo</span>
-                      : <span className="text-red-400 font-medium">Inactivo</span>}
+                      ? <span className="text-green-400 font-medium">{t('Activo')}</span>
+                      : <span className="text-red-400 font-medium">{t('Inactivo')}</span>}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-2">
@@ -96,14 +99,14 @@ export default function UserManagementTable({ users, currentUserId }: Props) {
                         onClick={() => setEditTarget(user)}
                         className="text-xs font-medium px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50 bg-gray-800 text-gray-300 hover:bg-gray-700"
                       >
-                        Editar
+                        {t('Editar')}
                       </button>
                       <button
                         disabled={isLoading}
                         onClick={() => setResetTarget(user)}
                         className="text-xs font-medium px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50 bg-gray-800 text-gray-300 hover:bg-gray-700"
                       >
-                        Resetear
+                        {t('Resetear')}
                       </button>
                       {!isSelf && (
                         <button
@@ -115,7 +118,7 @@ export default function UserManagementTable({ users, currentUserId }: Props) {
                               : 'bg-green-900/40 text-green-400 hover:bg-green-900/70'
                           }`}
                         >
-                          {isLoading ? '...' : isActive ? 'Desactivar' : 'Activar'}
+                          {isLoading ? '...' : isActive ? t('Desactivar') : t('Activar')}
                         </button>
                       )}
                     </div>
@@ -129,9 +132,9 @@ export default function UserManagementTable({ users, currentUserId }: Props) {
 
       {confirmTarget && (
         <ConfirmDialog
-          title="Desactivar usuario"
-          description={`¿Desactivar a ${confirmTarget.full_name ?? confirmTarget.email}? No podrá iniciar sesión hasta que sea reactivado.`}
-          confirmLabel="Desactivar"
+          title={t('Desactivar usuario')}
+          description={t('¿Desactivar a {name}? No podrá iniciar sesión hasta que sea reactivado.', { name: confirmTarget.full_name ?? confirmTarget.email ?? '' })}
+          confirmLabel={t('Desactivar')}
           danger
           onConfirm={() => { toggle(confirmTarget, false); setConfirmTarget(null) }}
           onClose={() => setConfirmTarget(null)}
@@ -143,7 +146,7 @@ export default function UserManagementTable({ users, currentUserId }: Props) {
           userId={resetTarget.id}
           userName={resetTarget.full_name ?? resetTarget.email}
           onClose={() => setResetTarget(null)}
-          onSuccess={() => setNotification('Contraseña actualizada')}
+          onSuccess={() => setNotification(t('Contraseña actualizada'))}
         />
       )}
 
@@ -151,7 +154,7 @@ export default function UserManagementTable({ users, currentUserId }: Props) {
         <EditUserModal
           user={editTarget}
           onClose={() => setEditTarget(null)}
-          onSuccess={() => { setNotification('Usuario actualizado'); router.refresh() }}
+          onSuccess={() => { setNotification(t('Usuario actualizado')); router.refresh() }}
         />
       )}
 

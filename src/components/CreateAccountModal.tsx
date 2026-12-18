@@ -5,6 +5,7 @@ import ModalBackdrop from '@/components/ModalBackdrop'
 import { createClient } from '@/lib/supabase/client'
 import type { Provider, SubscriptionRow } from '@/types/database'
 import { logChanges } from '@/lib/logChange'
+import { useT } from '@/i18n/client'
 
 interface Props {
   serviceId: string
@@ -18,6 +19,7 @@ const inputCls =
 const labelCls = 'text-sm text-gray-300'
 
 export default function CreateAccountModal({ serviceId, serviceName, onSuccess, onClose }: Props) {
+  const t = useT()
   const [loading, setLoading] = useState(false)
   const [error, setError]     = useState<string | null>(null)
 
@@ -42,7 +44,7 @@ export default function CreateAccountModal({ serviceId, serviceName, onSuccess, 
 
     const profileCount = parseInt(perfiles, 10)
     if (!profileCount || profileCount < 1) {
-      setError('Ingresá un número de perfiles válido')
+      setError(t('Ingresá un número de perfiles válido'))
       setLoading(false)
       return
     }
@@ -58,7 +60,7 @@ export default function CreateAccountModal({ serviceId, serviceName, onSuccess, 
       .maybeSingle()
 
     if (existing) {
-      setError(`Ya existe una cuenta con el correo "${email}" en este servicio`)
+      setError(t('Ya existe una cuenta con el correo "{email}" en este servicio', { email }))
       setLoading(false)
       return
     }
@@ -80,7 +82,7 @@ export default function CreateAccountModal({ serviceId, serviceName, onSuccess, 
       .single()
 
     if (accountError || !account) {
-      setError(accountError?.message ?? 'Error al crear la cuenta')
+      setError(accountError?.message ?? t('Error al crear la cuenta'))
       setLoading(false)
       return
     }
@@ -98,7 +100,7 @@ export default function CreateAccountModal({ serviceId, serviceName, onSuccess, 
       .select('id')
 
     if (subError || !newSubs?.length) {
-      setError(subError?.message ?? 'Error al crear los perfiles')
+      setError(subError?.message ?? t('Error al crear los perfiles'))
       setLoading(false)
       return
     }
@@ -112,7 +114,7 @@ export default function CreateAccountModal({ serviceId, serviceName, onSuccess, 
       .order('profile_number', { ascending: true })
 
     if (viewError || !newRows?.length) {
-      setError(viewError?.message ?? 'Error al cargar las nuevas filas')
+      setError(viewError?.message ?? t('Error al cargar las nuevas filas'))
       setLoading(false)
       return
     }
@@ -128,7 +130,7 @@ export default function CreateAccountModal({ serviceId, serviceName, onSuccess, 
 
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-gray-800">
-          <h2 className="text-white font-semibold capitalize">Nueva cuenta — {serviceName}</h2>
+          <h2 className="text-white font-semibold capitalize">{t('Nueva cuenta —')}{' '} {serviceName}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -141,7 +143,7 @@ export default function CreateAccountModal({ serviceId, serviceName, onSuccess, 
         <form onSubmit={handleSubmit} className="p-5 flex flex-col gap-4">
 
           <div className="flex flex-col gap-1">
-            <label className={labelCls}>Correo *</label>
+            <label className={labelCls}>{t('Correo *')}</label>
             <input
               required
               type="email"
@@ -153,7 +155,7 @@ export default function CreateAccountModal({ serviceId, serviceName, onSuccess, 
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className={labelCls}>Contraseña *</label>
+            <label className={labelCls}>{t('Contraseña *')}</label>
             <input
               required
               type="text"
@@ -164,7 +166,7 @@ export default function CreateAccountModal({ serviceId, serviceName, onSuccess, 
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className={labelCls}>Clave Correo</label>
+            <label className={labelCls}>{t('Clave Correo')}</label>
             <input
               type="text"
               value={emailKey}
@@ -174,13 +176,13 @@ export default function CreateAccountModal({ serviceId, serviceName, onSuccess, 
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className={labelCls}>Proveedor</label>
+            <label className={labelCls}>{t('Proveedor')}</label>
             <select
               value={providerId}
               onChange={e => setProviderId(e.target.value)}
               className={inputCls}
             >
-              <option value="">Sin proveedor</option>
+              <option value="">{t('Sin proveedor')}</option>
               {providers.map(p => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
@@ -189,7 +191,7 @@ export default function CreateAccountModal({ serviceId, serviceName, onSuccess, 
 
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1">
-              <label className={labelCls}>F. Creación</label>
+              <label className={labelCls}>{t('F. Creación')}</label>
               <input
                 type="date"
                 value={creationDate}
@@ -198,7 +200,7 @@ export default function CreateAccountModal({ serviceId, serviceName, onSuccess, 
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className={labelCls}>F. Corte</label>
+              <label className={labelCls}>{t('F. Corte')}</label>
               <input
                 type="date"
                 value={cutDate}
@@ -209,7 +211,7 @@ export default function CreateAccountModal({ serviceId, serviceName, onSuccess, 
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className={labelCls}>Perfiles *</label>
+            <label className={labelCls}>{t('Perfiles *')}</label>
             <input
               required
               type="number"
@@ -218,10 +220,10 @@ export default function CreateAccountModal({ serviceId, serviceName, onSuccess, 
               value={perfiles}
               onChange={e => setPerfiles(e.target.value)}
               className={inputCls}
-              placeholder="Ej: 4"
+              placeholder={t('Ej: 4')}
             />
             <span className="text-xs text-gray-500">
-              Se crearán N filas vacías, una por perfil
+              {t('Se crearán N filas vacías, una por perfil')}
             </span>
           </div>
 
@@ -237,14 +239,14 @@ export default function CreateAccountModal({ serviceId, serviceName, onSuccess, 
               onClick={onClose}
               className="flex-1 bg-gray-800 hover:bg-gray-700 text-white rounded-lg py-2.5 text-sm transition-colors"
             >
-              Cancelar
+              {t('Cancelar')}
             </button>
             <button
               type="submit"
               disabled={loading}
               className="flex-1 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium rounded-lg py-2.5 text-sm transition-colors"
             >
-              {loading ? 'Guardando...' : 'Crear cuenta'}
+              {loading ? t('Guardando...') : t('Crear cuenta')}
             </button>
           </div>
         </form>

@@ -2,24 +2,32 @@ import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import SessionGuard from "@/components/SessionGuard";
+import { LocaleProvider } from "@/i18n/client";
+import { getLocale, getT } from "@/i18n/server";
 
 const geist = Geist({ subsets: ["latin"] });
 
-export const metadata: Metadata = {
-  title: "Subscriptions Seller",
-  description: "Gestión de suscripciones de streaming",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: "Subscriptions Seller",
+    description: t('Gestión de suscripciones de streaming'),
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
   return (
-    <html lang="es" className="h-full">
+    <html lang={locale} className="h-full">
       <body className={`${geist.className} bg-gray-950 text-white h-full`}>
-        <SessionGuard />
-        {children}
+        <LocaleProvider locale={locale}>
+          <SessionGuard />
+          {children}
+        </LocaleProvider>
       </body>
     </html>
   );

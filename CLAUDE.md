@@ -81,6 +81,11 @@ Subscriptions have a `metadata` JSONB column for per-service dynamic fields. The
 
 WhatsApp messages are built in the components and opened as `api.whatsapp.com/send` links; there is no server-side sender.
 
+### i18n
+
+Spanish (default) and English, without a library. UI strings are written in Spanish as `t('…')` keys; `src/i18n/en.ts` is typed, so a missing translation is a type error. Client components use `useT()` (`@/i18n/client`), Server Components `await getT()` (`@/i18n/server`).
+Values stored in the database (change-log field labels, service names, roles) are **not** translated when written, only when displayed.
+
 ### User roles
 
 Defined in `types/database.ts` as `UserRole = 'admin' | 'mantenimiento' | 'vendedor'`. Role gates:

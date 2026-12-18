@@ -2,8 +2,12 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import type { MessageKey } from '@/i18n/translate'
+import { useT } from '@/i18n/client'
+import LanguageSwitcher from '@/components/LanguageSwitcher'
 
 export default function ChangePasswordPage() {
+  const t = useT()
   const router = useRouter()
   const [password, setPassword]   = useState('')
   const [confirm, setConfirm]     = useState('')
@@ -13,11 +17,11 @@ export default function ChangePasswordPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (password !== confirm) {
-      setError('Las contraseñas no coinciden')
+      setError(t('Las contraseñas no coinciden'))
       return
     }
     if (password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres')
+      setError(t('La contraseña debe tener al menos 6 caracteres'))
       return
     }
 
@@ -32,7 +36,7 @@ export default function ChangePasswordPage() {
     const data = await res.json()
 
     if (!data.ok) {
-      setError(data.error ?? 'Error al actualizar la contraseña')
+      setError(data.error ? t(data.error as MessageKey) : t('Error al actualizar la contraseña'))
       setLoading(false)
       return
     }
@@ -44,14 +48,15 @@ export default function ChangePasswordPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-950">
       <div className="w-full max-w-sm bg-gray-900 rounded-xl p-8 shadow-2xl">
-        <h1 className="text-xl font-bold text-white mb-1">Configura tu contraseña</h1>
+        <div className="flex justify-end mb-2"><LanguageSwitcher /></div>
+        <h1 className="text-xl font-bold text-white mb-1">{t('Configura tu contraseña')}</h1>
         <p className="text-gray-400 text-sm mb-8">
-          Debes establecer una nueva contraseña antes de continuar.
+          {t('Debes establecer una nueva contraseña antes de continuar.')}
         </p>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
-            <label className="block text-sm text-gray-400 mb-1">Nueva contraseña</label>
+            <label className="block text-sm text-gray-400 mb-1">{t('Nueva contraseña')}</label>
             <input
               type="password"
               value={password}
@@ -62,7 +67,7 @@ export default function ChangePasswordPage() {
             />
           </div>
           <div>
-            <label className="block text-sm text-gray-400 mb-1">Confirmar contraseña</label>
+            <label className="block text-sm text-gray-400 mb-1">{t('Confirmar contraseña')}</label>
             <input
               type="password"
               value={confirm}
@@ -79,7 +84,7 @@ export default function ChangePasswordPage() {
             disabled={loading}
             className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium rounded-lg py-2.5 text-sm transition-colors mt-2"
           >
-            {loading ? 'Guardando...' : 'Guardar contraseña'}
+            {loading ? t('Guardando...') : t('Guardar contraseña')}
           </button>
         </form>
       </div>
